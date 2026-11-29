@@ -5,12 +5,13 @@ import ProductGallery from "@/components/product/ProductGallery";
 import ProductGrid from "@/components/product/ProductGrid";
 import PurchasePanel from "@/components/product/PurchasePanel";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { localeTags, type Locale } from "@/i18n/routing";
 import { getProduct, getProducts, relatedProducts } from "@/lib/catalog";
 import { availabilityLabel, isInStock } from "@/lib/catalog/utils";
 import { formatPrice } from "@/lib/format";
 import { localeAlternates } from "@/lib/i18n-meta";
 import { site } from "@/lib/site";
+import { businessId, JsonLd } from "@/lib/structured-data";
 
 // Known products are built ahead of time (for each language); ones added in Sanity later render on first visit.
 export const generateStaticParams = async () => (await getProducts()).map((p) => ({ slug: p.slug }));
@@ -24,8 +25,16 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/products
     title: p.name,
     description: t("metaDescription", { name: p.name, price: formatPrice(p.price, locale) }),
     alternates: localeAlternates(`/products/${p.slug}`, locale),
-    // Products without photographs fall back to the site-wide sharing image.
-    openGraph: p.images[0] ? { images: [{ url: p.images[0].src, alt: p.images[0].alt }] } : undefined,
+    // Replaces the layout's openGraph as a whole, so siteName and locale are repeated here.
+    // The sharing picture itself comes from opengraph-image.tsx next to this page.
+    openGraph: {
+      type: "website",
+      siteName: "SARAYA",
+      locale: localeTags[locale].og,
+      title: p.name,
+      description: t("metaDescription", { name: p.name, price: formatPrice(p.price, locale) }),
+      url: `/${locale}/products/${p.slug}`,
+    },
     robots: p.sample ? { index: false } : undefined,
   };
 }
@@ -53,6 +62,8 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
     ...(product.price !== null && {
       offers: {
         "@type": "Offer",
+        // The business described on the homepage (lib/structured-data.tsx).
+        seller: { "@id": businessId },
         price: product.price,
         priceCurrency: site.currency,
         availability: inStock ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
@@ -63,7 +74,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
 
       <div className="wrap grid gap-6 pt-5 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[900px]:items-start min-[900px]:gap-x-[clamp(40px,6vw,96px)] min-[900px]:gap-y-4">
         <nav aria-label={t("breadcrumb")} className="min-[900px]:col-span-full">
