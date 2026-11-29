@@ -1,9 +1,12 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import ProductGrid from "@/components/product/ProductGrid";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import PagedProductGrid from "@/components/product/PagedProductGrid";
 import Pendant from "@/components/ui/Pendant";
 import Select from "@/components/ui/Select";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import type { Collection, Product } from "@/lib/catalog/types";
 import { sortOptions, sortProducts, type SortValue } from "@/lib/catalog/utils";
 import { site } from "@/lib/site";
@@ -12,6 +15,8 @@ const isSort = (v: string | null): v is SortValue => sortOptions.some((o) => o.v
 
 /** Catalogue with collection filters and sorting. State lives in the URL (?collection=…&sort=…) so views can be shared. */
 export default function ShopBrowser({ products, collections }: { products: Product[]; collections: Collection[] }) {
+  const t = useTranslations("shop");
+  const locale = useLocale() as Locale;
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -29,8 +34,8 @@ export default function ShopBrowser({ products, collections }: { products: Produ
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
-  const visible = sortProducts(active ? products.filter((p) => p.collection === active) : products, sort);
-  const filters = [{ slug: null, name: "All" }, ...collections];
+  const visible = sortProducts(active ? products.filter((p) => p.collection === active) : products, sort, locale);
+  const filters = [{ slug: null, name: t("all") }, ...collections];
 
   return (
     <div className="wrap">
@@ -39,7 +44,7 @@ export default function ShopBrowser({ products, collections }: { products: Produ
         <div
           className="-mx-(--gutter) -mb-3.5 flex gap-x-[26px] gap-y-1 overflow-x-auto px-(--gutter) pb-3.5 [scrollbar-width:none]"
           role="group"
-          aria-label="Filter by collection"
+          aria-label={t("filterLabel")}
         >
           {filters.map((f) => {
             const on = f.slug === active;
@@ -63,36 +68,35 @@ export default function ShopBrowser({ products, collections }: { products: Produ
           })}
         </div>
         <Select
-          label="Sort"
+          label={t("sort")}
           value={sort}
-          options={sortOptions}
+          options={sortOptions.map((o) => ({ value: o.value, label: t(o.key) }))}
           onChange={(v) => update("sort", v === "featured" ? null : v)}
         />
       </div>
 
       <p className="mt-5 mb-8 text-[0.8rem] tracking-[0.06em] text-espresso-soft" aria-live="polite">
-        {visible.length} {visible.length === 1 ? "piece" : "pieces"}
+        {t("count", { count: visible.length })}
       </p>
 
       {visible.length > 0 ? (
-        <ProductGrid products={visible} showCollection={!active} />
+        // Keyed by filter and sort, so changing either starts again from the first page.
+        <PagedProductGrid key={`${active ?? "all"}-${sort}`} products={visible} showCollection={!active} />
       ) : (
         <div className="grid justify-items-center gap-3.5 pt-[72px] pb-6 text-center">
           <p className="font-display text-[2rem] leading-tight">
-            {active ? "No pieces in this collection yet." : "New pieces are on their way."}
+            {active ? t("emptyCollection") : t("emptyAll")}
           </p>
           <p className="mb-2.5 max-w-[44ch] text-espresso-soft">
-            {active
-              ? "Browse everything else, or message us about a piece made to order."
-              : "In the meantime, see our work on Instagram or message us about a piece made to order."}
+            {active ? t("emptyCollectionBody") : t("emptyAllBody")}
           </p>
           {active ? (
             <button type="button" className="btn btn-outline" onClick={() => update("collection", null)}>
-              Show all pieces
+              {t("showAll")}
             </button>
           ) : (
             <a className="btn btn-outline" href={site.instagram.url} target="_blank" rel="noopener">
-              Visit Instagram
+              {t("visitInstagram")}
             </a>
           )}
         </div>

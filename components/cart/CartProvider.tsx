@@ -1,7 +1,9 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getBagProducts } from "@/app/actions";
+import type { Locale } from "@/i18n/routing";
 import type { Product } from "@/lib/catalog/types";
 import { maxQuantity } from "@/lib/catalog/utils";
 
@@ -34,6 +36,7 @@ const clampQty = (n: number, max: number) => Math.max(1, Math.min(max, Math.roun
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const locale = useLocale() as Locale;
   const [stored, setStored] = useState<StoredLine[]>([]);
   const [products, setProducts] = useState<Record<string, Product>>({});
   const [loaded, setLoaded] = useState(false);
@@ -60,7 +63,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setReady(true);
       return;
     }
-    getBagProducts([...new Set(saved.map((l) => l.slug))])
+    getBagProducts([...new Set(saved.map((l) => l.slug))], locale)
       .then((list) => {
         setProducts(Object.fromEntries(list.map((p) => [p.slug, p])));
         // Drop pieces that were removed from the catalogue.
@@ -68,6 +71,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((err) => console.error("Could not load bag products", err))
       .finally(() => setReady(true));
+    // Runs once per mount; SiteChrome remounts the provider when the language changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Save on every change (only after the initial read, so we never overwrite with []).

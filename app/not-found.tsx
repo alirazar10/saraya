@@ -1,30 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import SiteChrome from "@/components/layout/SiteChrome";
-import PageHeader from "@/components/ui/PageHeader";
+import { site } from "@/lib/site";
+import "./globals.css";
 
-export default function NotFound() {
+export const metadata: Metadata = { metadataBase: new URL(site.url), title: "Page not found · SARAYA" };
+
+// Only reached for requests the language proxy doesn't handle (it sends every page path to /en or /fa,
+// where app/[locale]/not-found.tsx renders the branded page). Needs its own <html> as there is no root layout.
+export default function GlobalNotFound() {
   return (
-    <SiteChrome>
-    <div className="section pt-0">
-      <PageHeader
-        eyebrow="Page not found"
-        title={
-          <>
-            This page <em>isn&apos;t here</em>
-          </>
-        }
-        intro="The link may be out of date, or the piece may no longer be listed."
-      >
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link href="/shop" className="btn">
-            Browse the shop
-          </Link>
-          <Link href="/" className="btn btn-outline">
-            Go to the homepage
-          </Link>
-        </div>
-      </PageHeader>
-    </div>
-    </SiteChrome>
+    <html lang="en">
+      <body className="grid min-h-dvh place-content-center gap-4 text-center">
+        <h1 className="font-display text-4xl">Page not found</h1>
+        <Link href="/" className="link justify-self-center">
+          Go to the homepage
+        </Link>
+      </body>
+    </html>
   );
 }

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { ProductImage } from "@/lib/catalog/types";
 import Pendant from "./Pendant";
 
@@ -16,7 +17,7 @@ export default function Photo({
   ratio,
   sizes,
   priority = false,
-  label = "Photograph to come",
+  label,
   note,
   className = "",
 }: {
@@ -32,6 +33,8 @@ export default function Photo({
   note?: string;
   className?: string;
 }) {
+  const t = useTranslations("site");
+  const placeholder = label ?? t("photoToCome");
   const img = "object-cover transition-[transform,opacity] duration-[1200ms] ease-soft group-hover:scale-[1.025]";
   return (
     <div
@@ -64,7 +67,7 @@ export default function Photo({
         // A single inset hairline, like a mount board waiting for its print.
         <div className="absolute inset-0 grid place-content-center justify-items-center gap-3.5 p-4 text-center shadow-[inset_0_0_0_10px_var(--color-sand),inset_0_0_0_11px_var(--color-line)]">
           <Pendant variant="drop" className="w-3.5" />
-          <span className="font-display text-[1.05rem] text-espresso-soft italic">{label}</span>
+          <span className="font-display text-[1.05rem] text-espresso-soft italic">{placeholder}</span>
           {note && (
             <span className="text-[0.625rem] font-bold tracking-[0.22em] text-espresso-soft uppercase">{note}</span>
           )}

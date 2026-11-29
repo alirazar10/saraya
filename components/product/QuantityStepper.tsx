@@ -1,5 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/routing";
+import { formatNumber } from "@/lib/format";
+
 export default function QuantityStepper({
   value,
   onChange,
@@ -14,6 +18,8 @@ export default function QuantityStepper({
   label: string;
   size?: "large" | "small";
 }) {
+  const t = useTranslations("product");
+  const locale = useLocale() as Locale;
   const button =
     "h-full text-[1.1rem] transition-colors enabled:hover:bg-sand disabled:cursor-default disabled:opacity-30";
   return (
@@ -24,13 +30,13 @@ export default function QuantityStepper({
         size === "small" ? "h-11 grid-cols-[40px_30px_40px]" : "h-[52px] grid-cols-[44px_36px_44px]"
       }`}
     >
-      <button type="button" className={button} aria-label="Decrease quantity" disabled={value <= 1} onClick={() => onChange(value - 1)}>
+      <button type="button" className={button} aria-label={t("decrease")} disabled={value <= 1} onClick={() => onChange(value - 1)}>
         −
       </button>
       <output aria-live="polite" className="text-center text-[0.95rem] tabular-nums">
-        {value}
+        {formatNumber(value, locale)}
       </output>
-      <button type="button" className={button} aria-label="Increase quantity" disabled={value >= max} onClick={() => onChange(value + 1)}>
+      <button type="button" className={button} aria-label={t("increase")} disabled={value >= max} onClick={() => onChange(value + 1)}>
         +
       </button>
     </div>

@@ -1,24 +1,15 @@
-// Site-wide settings: contact details, announcement, currency, and brand imagery.
+// Site-wide settings: contact details, currency, and brand imagery.
 // Edit this file to change anything that appears in the header, footer or contact areas.
 
 export const site = {
   name: "SARAYA",
-  tagline: "Handcrafted jewellery",
-  description:
-    "SARAYA is a female-owned handmade jewellery brand. Thoughtfully handcrafted pieces, made to bring a little more beauty to everyday moments.",
+  // Visible text (description, announcement, payment method, location) is translated, so it lives in
+  // messages/en.json and messages/fa.json ("meta" and "site"), not here.
   /**
    * The public address, used for canonical URLs, the sitemap, robots.txt, social sharing and the product
    * links inside WhatsApp messages. NEXT_PUBLIC_SITE_URL overrides it (e.g. http://localhost:3000 in .env.local).
    */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sarayastudio.com").replace(/\/+$/, ""),
-  location: "Kabul, Afghanistan",
-
-  /** Short line shown in the bar above the header. Set to "" to hide the bar. */
-  announcement: "Handmade jewellery · Order on WhatsApp or Instagram · Cash on delivery",
-
-  /** How customers pay. Shown in the bag, on product pages, in the footer and in order messages. */
-  payment: "Cash on delivery",
-
   /** ISO 4217 code used to format every price on the site. */
   currency: "AFN",
 
@@ -49,10 +40,11 @@ export const site = {
   instagramImages: [] as { src: string; alt: string }[],
 } as const;
 
+/** Main navigation. `key` is the label's message key in the "nav" namespace (messages/*.json). */
 export const nav = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/collections", label: "Collections" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", key: "home" },
+  { href: "/shop", key: "shop" },
+  { href: "/collections", key: "collections" },
+  { href: "/about", key: "about" },
+  { href: "/contact", key: "contact" },
 ] as const;

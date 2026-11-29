@@ -4,6 +4,14 @@ export const collection = defineType({
   name: "collection",
   title: "Collection",
   type: "document",
+  fieldsets: [
+    {
+      name: "dari",
+      title: "دری (Dari)",
+      description: "Optional. Anything left empty shows the English text on the Dari site.",
+      options: { collapsible: true, collapsed: false },
+    },
+  ],
   fields: [
     defineField({ name: "name", title: "Name", type: "string", validation: (r) => r.required().max(40) }),
     defineField({
@@ -27,6 +35,22 @@ export const collection = defineType({
       type: "text",
       rows: 3,
       description: "A sentence or two at the top of the collection page.",
+      validation: (r) => r.max(300),
+    }),
+    defineField({
+      name: "nameFa",
+      title: "Name (Dari)",
+      type: "string",
+      fieldset: "dari",
+      validation: (r) => r.max(40),
+    }),
+    defineField({ name: "summaryFa", title: "Short line (Dari)", type: "string", fieldset: "dari", validation: (r) => r.max(60) }),
+    defineField({
+      name: "descriptionFa",
+      title: "Description (Dari)",
+      type: "text",
+      rows: 3,
+      fieldset: "dari",
       validation: (r) => r.max(300),
     }),
     defineField({
