@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Photo from "@/components/ui/Photo";
-import { getCollection, type Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog/types";
+import { availabilityLabel } from "@/lib/catalog/utils";
 import { formatPrice } from "@/lib/format";
-import styles from "./ProductCard.module.css";
 
 export default function ProductCard({
   product,
@@ -13,10 +13,9 @@ export default function ProductCard({
   showCollection?: boolean;
   priority?: boolean;
 }) {
-  const collection = getCollection(product.collection);
   return (
-    <article className={styles.card}>
-      <Link href={`/products/${product.slug}`} className={styles.link}>
+    <article className="min-w-0">
+      <Link href={`/products/${product.slug}`} className="group block">
         <Photo
           image={product.images[0]}
           hoverImage={product.images[1]}
@@ -24,10 +23,15 @@ export default function ProductCard({
           priority={priority}
           note={product.sample ? "Sample listing" : undefined}
         />
-        <div className={styles.meta}>
-          {showCollection && collection && <p className="eyebrow">{collection.name}</p>}
-          <h3 className={styles.name}>{product.name}</h3>
-          <p className={styles.price}>{formatPrice(product.price)}</p>
+        <div className="grid gap-1 pt-4">
+          {showCollection && <p className="eyebrow">{product.collectionName}</p>}
+          <h3 className="font-display text-[clamp(1.15rem,1.6vw,1.4rem)] leading-[1.2] font-medium decoration-gold decoration-1 underline-offset-[5px] group-hover:underline">
+            {product.name}
+          </h3>
+          <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-sm tracking-[0.04em] text-espresso-soft">
+            {formatPrice(product.price)}
+            <span className="text-xs tracking-[0.06em] before:mr-2.5 before:content-['·']">{availabilityLabel(product)}</span>
+          </p>
         </div>
       </Link>
     </article>

@@ -1,0 +1,240 @@
+import Image from "next/image";
+import Link from "next/link";
+import ProductGrid from "@/components/product/ProductGrid";
+import Pendant from "@/components/ui/Pendant";
+import Photo from "@/components/ui/Photo";
+import { InstagramIcon } from "@/components/ui/icons";
+import { collectionImage, featuredProducts, getCollections, getProducts, getSiteContent } from "@/lib/catalog";
+import { site } from "@/lib/site";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+const values = [
+  { title: "Handmade with care", body: "Each piece is shaped and finished by hand, one at a time." },
+  { title: "Thoughtful details", body: "A clasp, a curve, a finish — the small things are considered closely." },
+  { title: "Designed with creativity", body: "Original designs, and pieces made to your own idea." },
+  { title: "Made to be cherished", body: "Jewellery meant to be worn often, given with love and kept." },
+];
+
+const sectionHead = "mb-[clamp(32px,5vw,56px)] flex flex-wrap items-end justify-between gap-x-8 gap-y-4 [&_h2]:mt-3";
+
+export default async function Home() {
+  const [collections, featuredList, products, content] = await Promise.all([
+    getCollections(),
+    featuredProducts(),
+    getProducts(),
+    getSiteContent(),
+  ]);
+  // Nothing marked "Show on the homepage" yet → show the newest pieces instead.
+  const featured = (featuredList.length > 0 ? featuredList : products).slice(0, 4);
+  const collectionImages = await Promise.all(collections.map(collectionImage));
+
+  return (
+    <>
+      {/* ── Hero ── */}
+      <section className="pt-[clamp(24px,4vw,56px)]" aria-labelledby="hero-title">
+        <div className="wrap grid gap-10 min-[900px]:grid-cols-[5fr_6fr] min-[900px]:items-center min-[900px]:gap-[clamp(40px,6vw,96px)]">
+          <div className="order-2 min-[900px]:order-none">
+            <p className="eyebrow animate-rise">Handmade jewellery</p>
+            <h1 id="hero-title" className="h1 mt-[18px] animate-rise text-[clamp(2.9rem,5.4vw,5.25rem)]">
+              Jewellery with a <em className="block">Personal Touch</em>
+            </h1>
+            <Pendant draw className="my-[26px] w-[200px]" />
+            <p className="lede animate-rise [animation-delay:0.9s]">
+              Thoughtfully handcrafted pieces, made to bring a little more beauty to everyday moments.
+            </p>
+            <div className="mt-9 flex animate-rise flex-wrap items-center gap-x-8 gap-y-5 [animation-delay:1.1s]">
+              <Link href="/shop" className="btn">
+                Shop the collection
+              </Link>
+              <Link href="/about" className="link">
+                Our story
+              </Link>
+            </div>
+          </div>
+          {/* Full-bleed and shorter on phones, so the headline is visible early; tall beside the text on desktop */}
+          <div className="relative order-1 -mx-(--gutter) aspect-[6/5] animate-[rise_1.4s_var(--ease-soft)_both] overflow-hidden bg-sand min-[900px]:order-none min-[900px]:mx-0 min-[900px]:aspect-auto min-[900px]:h-full min-[900px]:max-h-[calc(100dvh-var(--header-h)-120px)] min-[900px]:min-h-[520px]">
+            <Image
+              src={content.heroImage.src}
+              alt={content.heroImage.alt}
+              fill
+              priority
+              sizes="(max-width: 900px) 100vw, 50vw"
+              className="object-cover"
+              style={content.heroImage.position ? { objectPosition: content.heroImage.position } : undefined}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Collections (hidden until at least one exists) ── */}
+      {collections.length > 0 && (
+        <section className="section" aria-labelledby="collections-title">
+          <div className="wrap">
+            <div className={sectionHead}>
+              <div>
+                <p className="eyebrow">The collections</p>
+                <h2 id="collections-title" className="h2">
+                  Find your <em>piece</em>
+                </h2>
+              </div>
+              <Link href="/collections" className="link">
+                All collections
+              </Link>
+            </div>
+            {/* Portrait 4:5 tiles, matching how the product photos are shot, so nothing important is cropped.
+                Two per row on phones, three on wider screens. */}
+            <ul role="list" className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 md:gap-x-7 md:gap-y-14">
+              {collections.map((c, i) => (
+                <li key={c.slug} className="reveal" style={{ transitionDelay: `${(i % 3) * 120}ms` }}>
+                  <Link href={`/collections/${c.slug}`} className="group block">
+                    <Photo image={collectionImages[i]} sizes="(max-width: 760px) 50vw, 33vw" />
+                    <div className="grid gap-1 pt-4">
+                      <h3 className="h3 group-hover:italic">{c.name}</h3>
+                      <span className="text-sm text-espresso-soft">{c.summary}</span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+              {/* An odd number of collections would leave a gap on phones; fill it with a made-to-order invitation. */}
+              {collections.length % 2 === 1 && (
+                <li className="reveal" style={{ transitionDelay: `${(collections.length % 3) * 120}ms` }}>
+                  <a
+                    href={whatsappUrl("Hello SARAYA, I'd like to ask about a piece made to order.")}
+                    target="_blank"
+                    rel="noopener"
+                    className="group block"
+                  >
+                    <div className="grid aspect-[4/5] w-full content-center justify-items-center gap-4 bg-beige p-6 text-center">
+                      <Pendant variant="drop" className="w-4" />
+                      <p className="font-display text-[clamp(1.4rem,2.4vw,2.1rem)] leading-tight">
+                        Something <em>else</em> in mind?
+                      </p>
+                      <p className="hidden max-w-[26ch] text-sm text-espresso-soft sm:block">
+                        Most pieces are made to order. Tell us your idea.
+                      </p>
+                    </div>
+                    <div className="grid gap-1 pt-4">
+                      <h3 className="h3 group-hover:italic">Made to order</h3>
+                      <span className="text-sm text-espresso-soft">Message us on WhatsApp</span>
+                    </div>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* ── Brand introduction ── */}
+      <section className="section bg-beige" aria-labelledby="intro-title">
+        <div className="wrap grid justify-items-center text-center">
+          <p className="eyebrow">About SARAYA</p>
+          <h2 id="intro-title" className="sr-only">
+            About SARAYA
+          </h2>
+          <blockquote className="reveal mt-7 max-w-[24ch] font-display text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.18] font-light text-balance">
+            Every piece has its own story. At SARAYA, we celebrate the beauty of handmade jewellery through
+            thoughtful details, creativity, and a <em>personal touch</em>.
+          </blockquote>
+          <Pendant className="mt-9 mb-[30px]" />
+          <Link href="/about" className="link">
+            Read our story
+          </Link>
+        </div>
+      </section>
+
+      {/* ── Featured pieces (hidden until there are products) ── */}
+      {featured.length > 0 && (
+        <section className="section" aria-labelledby="featured-title">
+          <div className="wrap">
+            <div className={sectionHead}>
+              <div>
+                <p className="eyebrow">Featured</p>
+                <h2 id="featured-title" className="h2">
+                  Selected <em>pieces</em>
+                </h2>
+              </div>
+              <Link href="/shop" className="link">
+                Shop all
+              </Link>
+            </div>
+            <ProductGrid products={featured} columns={4} />
+          </div>
+        </section>
+      )}
+
+      {/* ── Values ── */}
+      <section className={`section ${featured.length > 0 ? "pt-0" : ""}`} aria-labelledby="values-title">
+        <div className="wrap">
+          <h2 id="values-title" className="sr-only">
+            What we care about
+          </h2>
+          <ul role="list" className="grid gap-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-11 lg:grid-cols-4">
+            {values.map((v, i) => (
+              <li key={v.title} className="reveal border-t border-gold pt-[22px]" style={{ transitionDelay: `${i * 90}ms` }}>
+                <h3 className="mb-2 text-2xl font-medium">{v.title}</h3>
+                <p className="max-w-[30ch] text-[0.95rem] text-espresso-soft">{v.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── Instagram ── */}
+      <section className="section bg-beige" aria-labelledby="insta-title">
+        <div className="wrap">
+          {content.instagramImages.length > 0 ? (
+            <>
+              <div className={sectionHead}>
+                <div>
+                  <p className="eyebrow">Instagram</p>
+                  <h2 id="insta-title" className="h2">
+                    @{site.instagram.handle}
+                  </h2>
+                </div>
+                <a href={site.instagram.url} className="link" target="_blank" rel="noopener">
+                  Follow us
+                </a>
+              </div>
+              <ul role="list" className="grid grid-cols-2 gap-2 md:grid-cols-6">
+                {content.instagramImages.slice(0, 6).map((img) => (
+                  <li key={img.src}>
+                    <a href={site.instagram.url} target="_blank" rel="noopener" className="group block">
+                      <Photo image={img} ratio="1 / 1" sizes="(max-width: 760px) 50vw, 16vw" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="grid items-center gap-12 min-[900px]:grid-cols-[1.1fr_1fr] min-[900px]:gap-[clamp(48px,7vw,112px)]">
+              {/* The card's slight tilt lives on the image: .reveal resets transforms on its own element */}
+              <a href={site.instagram.url} target="_blank" rel="noopener" className="reveal group block">
+                <Image
+                  src="/images/thank-you-card.png"
+                  alt="A SARAYA thank-you card: Thank you for supporting our small business."
+                  width={912}
+                  height={409}
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                  className="h-auto w-full -rotate-[1.5deg] shadow-[0_30px_60px_-40px_rgb(73_48_33/0.55)] transition-transform duration-600 ease-soft group-hover:rotate-0"
+                />
+              </a>
+              <div>
+                <p className="eyebrow">Instagram</p>
+                <h2 id="insta-title" className="h2 mt-3 mb-5">
+                  Follow along <em className="mt-1.5 block text-[0.62em]">@{site.instagram.handle}</em>
+                </h2>
+                <p className="lede">
+                  See more pieces on Instagram, or send us a message there to ask about anything you love.
+                </p>
+                <a href={site.instagram.url} className="btn btn-outline mt-[30px]" target="_blank" rel="noopener">
+                  <InstagramIcon /> Visit Instagram
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

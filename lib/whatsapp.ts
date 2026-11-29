@@ -1,26 +1,35 @@
-import type { Product } from "./catalog";
+import type { Product } from "./catalog/types";
 import { formatPrice } from "./format";
 import { site } from "./site";
 
 export const whatsappUrl = (text?: string) =>
   `https://wa.me/${site.whatsapp.number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
-export type OrderLine = { product: Product; quantity: number; option?: string };
+export type OrderLine = {
+  name: string;
+  slug: string;
+  quantity: number;
+  /** Price per piece; null = price on request. */
+  unitPrice: number | null;
+  option?: { name: string; value: string };
+  madeToOrder: boolean;
+};
 export type OrderContact = { name?: string; city?: string; note?: string };
 
-/** The order message a customer sends from the bag page. Payment is site.payment (cash on delivery); SARAYA confirms by reply. */
-export function orderMessage(lines: OrderLine[], contact: OrderContact, siteUrl: string): string {
+/** The message a customer sends from the bag. Payment is cash on delivery; SARAYA confirms by reply. */
+export function orderMessage(lines: OrderLine[], contact: OrderContact, siteUrl: string, reference?: string | null) {
   const items = lines.map((l, i) => {
-    const option = l.option && l.product.variant ? ` (${l.product.variant.name}: ${l.option})` : "";
-    const price = l.product.price === null ? "price on request" : formatPrice(l.product.price * l.quantity);
-    return `${i + 1}. ${l.product.name}${option} × ${l.quantity} — ${price}\n   ${siteUrl}/products/${l.product.slug}`;
+    const option = l.option ? ` (${l.option.name}: ${l.option.value})` : "";
+    const price = l.unitPrice === null ? "price on request" : formatPrice(l.unitPrice * l.quantity);
+    const made = l.madeToOrder ? " · made to order" : "";
+    return `${i + 1}. ${l.name}${option} × ${l.quantity} — ${price}${made}\n   ${siteUrl}/products/${l.slug}`;
   });
 
-  const priced = lines.every((l) => l.product.price !== null);
-  const total = lines.reduce((sum, l) => sum + (l.product.price ?? 0) * l.quantity, 0);
+  const priced = lines.every((l) => l.unitPrice !== null);
+  const total = lines.reduce((sum, l) => sum + (l.unitPrice ?? 0) * l.quantity, 0);
 
   return [
-    "Hello SARAYA, I would like to place an order:",
+    reference ? `Hello SARAYA, I would like to place order ${reference}:` : "Hello SARAYA, I would like to place an order:",
     "",
     ...items,
     "",
@@ -36,7 +45,7 @@ export function orderMessage(lines: OrderLine[], contact: OrderContact, siteUrl:
     .join("\n");
 }
 
-export function productEnquiry(product: Product, siteUrl: string, option?: string): string {
+export function productEnquiry(product: Pick<Product, "name" | "slug" | "variant">, siteUrl: string, option?: string) {
   const opt = option && product.variant ? ` (${product.variant.name}: ${option})` : "";
   return `Hello SARAYA, I'd like to ask about the ${product.name}${opt}.\n${siteUrl}/products/${product.slug}`;
 }

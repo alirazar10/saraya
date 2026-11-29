@@ -1,6 +1,5 @@
-import type { Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog/types";
 import ProductCard from "./ProductCard";
-import styles from "./ProductGrid.module.css";
 
 export default function ProductGrid({
   products,
@@ -12,7 +11,10 @@ export default function ProductGrid({
   columns?: 3 | 4;
 }) {
   return (
-    <ul role="list" className={`${styles.grid} ${columns === 4 ? styles.four : ""}`}>
+    <ul
+      role="list"
+      className={`grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-7 md:gap-y-14 ${columns === 4 ? "xl:grid-cols-4" : ""}`}
+    >
       {products.map((p, i) => (
         <li key={p.slug} className="reveal" style={{ transitionDelay: `${(i % columns) * 80}ms` }}>
           <ProductCard product={p} showCollection={showCollection} priority={i < 2} />

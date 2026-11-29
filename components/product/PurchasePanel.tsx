@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { MAX_QUANTITY, useCart } from "@/components/cart/CartProvider";
+import { useCart } from "@/components/cart/CartProvider";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import type { Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog/types";
+import { maxQuantity } from "@/lib/catalog/utils";
 import { productEnquiry, whatsappUrl } from "@/lib/whatsapp";
 import QuantityStepper from "./QuantityStepper";
-import styles from "./PurchasePanel.module.css";
 
 export default function PurchasePanel({ product, siteUrl }: { product: Product; siteUrl: string }) {
   const { add } = useCart();
@@ -24,18 +24,18 @@ export default function PurchasePanel({ product, siteUrl }: { product: Product; 
       setMissingOption(true);
       return;
     }
-    add(product.slug, quantity, option);
+    add(product, quantity, option);
     setAdded(true);
   };
 
   return (
-    <div className={styles.panel}>
+    <div className="grid gap-[18px]">
       {product.variant && (
-        <fieldset className={styles.options} aria-describedby={missingOption ? `${optionId}-err` : undefined}>
-          <legend className="eyebrow">{product.variant.name}</legend>
-          <div className={styles.optionList}>
+        <fieldset className="min-w-0" aria-describedby={missingOption ? `${optionId}-err` : undefined}>
+          <legend className="eyebrow mb-3">{product.variant.name}</legend>
+          <div className="flex flex-wrap gap-2">
             {product.variant.options.map((o) => (
-              <label key={o} className={styles.option}>
+              <label key={o} className="relative">
                 <input
                   type="radio"
                   name={optionId}
@@ -46,39 +46,50 @@ export default function PurchasePanel({ product, siteUrl }: { product: Product; 
                     setMissingOption(false);
                     setAdded(false);
                   }}
+                  className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
                 />
-                <span>{o}</span>
+                <span className="inline-flex min-h-11 min-w-14 items-center justify-center border border-line-strong px-4 text-[0.9rem] transition-colors peer-hover:border-espresso peer-checked:border-espresso peer-checked:bg-espresso peer-checked:text-ivory peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-espresso">
+                  {o}
+                </span>
               </label>
             ))}
           </div>
           {missingOption && (
-            <p id={`${optionId}-err`} className={styles.error} role="alert">
+            <p id={`${optionId}-err`} className="mt-2.5 text-sm text-danger" role="alert">
               Choose a {product.variant.name.toLowerCase()} to add this piece to your bag.
             </p>
           )}
         </fieldset>
       )}
 
-      <div className={styles.buy}>
-        <QuantityStepper value={quantity} max={MAX_QUANTITY} onChange={(n) => {
+      <div className="grid grid-cols-[auto_1fr] gap-2.5">
+        <QuantityStepper
+          value={quantity}
+          max={maxQuantity(product)}
+          onChange={(n) => {
             setQuantity(n);
             setAdded(false);
-          }} label="Quantity" />
+          }}
+          label="Quantity"
+        />
         <button type="button" className="btn" onClick={onAdd}>
           Add to bag
         </button>
       </div>
 
-      <p className={styles.status} role="status">
+      <p className="-mt-1.5 min-h-[1.7em] text-[0.9rem] text-espresso-soft" role="status">
         {added && (
           <>
-            Added to your bag. <Link href="/bag">View bag</Link>
+            Added to your bag.{" "}
+            <Link href="/bag" className="text-espresso underline decoration-gold underline-offset-4">
+              View bag
+            </Link>
           </>
         )}
       </p>
 
       <a
-        className={`btn btn-outline btn-block ${styles.whatsapp}`}
+        className="btn btn-outline -mt-1.5 w-full"
         href={whatsappUrl(productEnquiry(product, siteUrl, option))}
         target="_blank"
         rel="noopener"
