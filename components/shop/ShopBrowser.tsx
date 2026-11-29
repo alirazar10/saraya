@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ProductGrid from "@/components/product/ProductGrid";
 import Pendant from "@/components/ui/Pendant";
+import Select from "@/components/ui/Select";
 import type { Collection, Product } from "@/lib/catalog/types";
 import { sortOptions, sortProducts, type SortValue } from "@/lib/catalog/utils";
 import { site } from "@/lib/site";
@@ -61,23 +62,12 @@ export default function ShopBrowser({ products, collections }: { products: Produ
             );
           })}
         </div>
-        <div className="flex items-center gap-3">
-          <label htmlFor="sort" className="eyebrow">
-            Sort
-          </label>
-          <select
-            id="sort"
-            value={sort}
-            onChange={(e) => update("sort", e.target.value === "featured" ? null : e.target.value)}
-            className="select-chevron min-h-11 cursor-pointer appearance-none border-0 pr-[30px] text-[0.9rem]"
-          >
-            {sortOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          label="Sort"
+          value={sort}
+          options={sortOptions}
+          onChange={(v) => update("sort", v === "featured" ? null : v)}
+        />
       </div>
 
       <p className="mt-5 mb-8 text-[0.8rem] tracking-[0.06em] text-espresso-soft" aria-live="polite">

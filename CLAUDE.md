@@ -86,12 +86,13 @@ Environment variables are listed in `.env.example` (website) and `studio/.env.ex
   - Derived colours: `espresso-soft` (secondary text), `espresso-deep`, `sand` (placeholders), `line`/`line-strong` (hairlines), `danger`, `success`.
   - Fonts: `font-display` (Cormorant Garamond) and `font-body` (Lato).
   - **Gold is for hairlines and the pendant motif only.** It's 2.9:1 on ivory, too low for text.
+  - **Contrast:** text must be at least 4.5:1 against its background; the brand aims higher. `espresso` is 10.7:1 on ivory, `espresso-soft` 7.7:1 on ivory and 6.1:1 on beige. Don't lighten text with opacity, or with `champagne`/`gold`/`beige`. Check any new text colour or background pairing before using it.
 - **Layout variables** on `:root`: `--gutter`, `--wrap`, `--section` and `--header-h`. Use them as `px-(--gutter)`, `py-(--section)` and so on. Layout breakpoints that aren't Tailwind defaults use `min-[900px]:` / `min-[800px]:`.
 - **Shared classes** in `globals.css`:
   - `wrap`, `section`
   - `h1`/`h2`/`h3`, `lede`, `copy` (paragraph styles for long text), `eyebrow`
   - `btn`, `btn-outline`, `link` (gold-underlined text link)
-  - `field`, `input`, `select-chevron`
+  - `field`, `input`
   - `reveal`, `accordion`, `drawer`, and the `pendant-*` animation hooks
 
   Buttons are square-edged on purpose: no pills, no heavy shadows or gradients.
@@ -105,6 +106,7 @@ Environment variables are listed in `.env.example` (website) and `studio/.env.ex
 
 - **Conflicting Tailwind display utilities.** Two plain utilities for the same property (e.g. `hidden` and `inline-flex`) resolve by Tailwind's internal order, not class order. Put the default in one place and change it with a breakpoint variant (`hidden lg:inline-flex`).
 - **Don't put data URLs or escaped quotes in arbitrary classes** (`bg-[url("data:…")]`). Tailwind generates invalid CSS from them and the whole stylesheet fails. Add a class in `globals.css` instead.
+- **Dropdowns use `components/ui/Select.tsx`** (an ARIA listbox styled to the brand), not a native `<select>`, whose open menu can't be styled.
 - **`.reveal.in` sets `transform: none`.** Put transforms (rotate, translate) on a child, not on the element that has `.reveal`.
 - **Folders starting with `_` under `app/` are private** and are not routed.
 - **Next 16 API changes.** `revalidateTag` needs a second argument (`{ expire: 0 }` from webhooks); `cookies()` and `params` are async; middleware is named `proxy.ts`.
