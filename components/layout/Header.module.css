@@ -1,0 +1,229 @@
+.announcement {
+  background: var(--espresso);
+  color: var(--ivory);
+  text-align: center;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  padding: 9px 0;
+}
+.announcement p {
+  text-wrap: balance;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgb(247 240 229 / 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  height: var(--header-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  width: 136px;
+}
+.logo img {
+  width: 100%;
+  height: auto;
+}
+
+.nav {
+  grid-column: 1;
+  grid-row: 1;
+  display: none;
+}
+.nav ul {
+  display: flex;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+.nav a,
+.bagText {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.nav a {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--espresso-soft);
+  background: linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 2px) / 0 1px no-repeat;
+  transition:
+    color 0.3s,
+    background-size 0.4s var(--ease);
+}
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: var(--espresso);
+  background-size: 100% 1px;
+}
+
+.end {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icon {
+  width: 22px;
+  height: 22px;
+}
+.menuButton,
+.social,
+.bag {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.menuButton {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  margin-left: -10px;
+}
+.social {
+  display: none;
+}
+.bag {
+  position: relative;
+  gap: 8px;
+  margin-right: -10px;
+}
+.bagText {
+  display: none;
+}
+.count {
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--espresso);
+  color: var(--ivory);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+@media (min-width: 960px) {
+  .logo {
+    width: 168px;
+  }
+  .nav {
+    display: block;
+  }
+  .menuButton {
+    display: none;
+  }
+  .social {
+    display: inline-flex;
+    color: var(--espresso-soft);
+  }
+  .social:hover {
+    color: var(--espresso);
+  }
+  .bag {
+    margin-right: 0;
+    padding-left: 10px;
+  }
+  .bagText {
+    display: inline;
+  }
+  .count {
+    position: static;
+  }
+}
+
+/* ── Mobile menu (native <dialog>: focus trap and Esc come for free) ── */
+.drawer {
+  margin: 0;
+  width: min(420px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  padding: 0;
+  background: var(--ivory);
+  color: var(--espresso);
+}
+.drawer::backdrop {
+  background: rgb(73 48 33 / 0.35);
+}
+.drawer[open] {
+  animation: slide 0.45s var(--ease);
+}
+@keyframes slide {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+.drawerInner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px var(--gutter) 32px;
+}
+.drawerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+}
+.drawerTop .menuButton {
+  margin: 0 -10px 0 0;
+}
+.drawerLogo {
+  width: 120px;
+}
+.drawerNav {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.drawerNav a {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 300;
+}
+.drawerNav a[aria-current="page"] {
+  font-style: italic;
+}
+.drawerContact {
+  margin-top: auto;
+  padding-top: 40px;
+  display: grid;
+  gap: 4px;
+}
+.drawerContact a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--espresso-soft);
+}
+.drawerContact .icon {
+  width: 18px;
+  height: 18px;
+}
