@@ -91,7 +91,9 @@ function toImage(img: SanityImage | undefined): ProductImage | undefined {
     const y = (img.hotspot.y - top) / (1 - top - bottom || 1);
     position = `${pct(x)} ${pct(y)}`;
   }
-  return { src: `${img.url}?${params}`, alt: img.alt ?? "", ...(position && { position }) };
+  const size =
+    W && H ? { width: Math.round(W * (1 - left - right)), height: Math.round(H * (1 - top - bottom)) } : {};
+  return { src: `${img.url}?${params}`, alt: img.alt ?? "", ...(position && { position }), ...size };
 }
 const toImages = (list: SanityImage[] | null | undefined) =>
   (list ?? []).flatMap((i) => {

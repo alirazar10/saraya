@@ -9,18 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-/**
- * Text in <Todo> is a placeholder for information only the owner can supply.
- * Replace each one with real content (and remove the component) before launch.
- */
-function Todo({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="border-b border-dashed border-gold bg-champagne/20 px-[3px] text-espresso" title="Placeholder — to be supplied">
-      {children}
-    </span>
-  );
-}
-
+// Copy supplied by SARAYA. Keep it word for word; don't add facts the owner hasn't given.
 export default function AboutPage() {
   return (
     <>
@@ -33,8 +22,8 @@ export default function AboutPage() {
         }
       />
 
-      <section className={"wrap grid gap-12 pb-(--section) min-[900px]:grid-cols-[5fr_6fr] min-[900px]:gap-[clamp(48px,8vw,128px)]"}>
-        <div className={"reveal relative aspect-[4/5] overflow-hidden bg-sand"}>
+      <section className="wrap grid gap-12 pb-(--section) min-[900px]:grid-cols-[5fr_6fr] min-[900px]:gap-[clamp(48px,8vw,128px)]">
+        <div className="reveal relative aspect-[4/5] overflow-hidden bg-sand">
           <Image
             src="/images/logo-square.png"
             alt="The SARAYA wordmark on cream paper"
@@ -43,41 +32,50 @@ export default function AboutPage() {
             className="object-cover"
           />
         </div>
-        <div className={"copy self-center"}>
+        <div className="copy self-center">
           <p className="mb-[1.2em] font-display text-[clamp(1.6rem,2.6vw,2.1rem)] leading-[1.3] text-espresso!">
-            SARAYA is a female-owned jewellery brand. Every piece is made by hand, one at a time, with close attention
-            to each detail.
+            SARAYA is a female-owned handmade jewellery brand, built around a love for creativity, thoughtful details
+            and the beauty of handmade things.
           </p>
           <p>
-            <Todo>[The founder&apos;s name]</Todo> started SARAYA <Todo>[when and why — the moment the idea began]</Todo>
-            .
+            Each piece is carefully made by hand, one at a time. We believe jewellery doesn&apos;t need to be
+            extravagant to be special. Sometimes, it&apos;s the little details, a meaningful design or a piece that
+            feels uniquely yours that make it worth keeping.
           </p>
           <p>
-            <Todo>
-              [A few sentences on how the pieces are made: the workshop, the process, what inspires the designs.]
-            </Todo>
+            From everyday favourites to pieces for special occasions, our aim is to create jewellery that feels
+            personal and brings a little beauty to the moments that matter.
           </p>
-          <p>
-            We make jewellery for everyday wear, for special occasions and as gifts, and we&apos;re happy to make a
-            piece to your own design.
-          </p>
-          <p className="mt-[1.6em] font-display text-[1.6rem] text-espresso! italic">With love, SARAYA</p>
         </div>
       </section>
 
-      <section className={"section border-t border-line"}>
+      <section className="section border-t border-line bg-beige" aria-labelledby="care-title">
         <div className="wrap grid justify-items-center gap-[18px] text-center">
-          <p className="eyebrow">Made to order</p>
-          <h2 className="h2">
-            Have a piece <em>in mind?</em>
+          <p className="eyebrow">Custom ideas welcome</p>
+          <h2 id="care-title" className="h2">
+            Made with care, <em>made for you</em>
           </h2>
-          <p className="lede mb-3">
-            Send us a photo or describe your idea. We&apos;ll agree on the design, size and price together before we
-            begin.
+          <p className="lede mb-3 max-w-[52ch]">
+            Every SARAYA piece is made with attention to its details. We also welcome custom ideas. If you&apos;ve seen
+            a design you love or have something special in mind, share a photo or tell us about it. We&apos;ll discuss
+            the design, size and price together before getting started.
           </p>
           <Link href="/contact" className="btn">
-            Get in touch
+            Share your idea
           </Link>
+        </div>
+      </section>
+
+      <section className="section" aria-label="A note from SARAYA">
+        <div className="wrap grid justify-items-center gap-5 text-center">
+          <p className="max-w-[34ch] font-display text-[clamp(1.5rem,2.6vw,2.1rem)] leading-[1.35] text-balance">
+            Thank you for supporting a small, female-owned business and being part of the SARAYA story.
+          </p>
+          <p className="font-display text-[1.6rem] leading-tight italic">
+            With love,
+            <br />
+            SARAYA
+          </p>
         </div>
       </section>
     </>

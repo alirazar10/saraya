@@ -17,7 +17,7 @@ The website for SARAYA, a handmade jewellery brand in Kabul. Visitors browse pie
 | **Collections** `/collections`, `/collections/<name>` | One page per collection |
 | **Product** `/products/<name>` | Photo gallery, price or "Price on request", availability, customer choice (e.g. ring size), quantity, Add to bag, Ask on WhatsApp, and materials/details/delivery sections |
 | **Bag** `/bag` | Change quantities, enter name, phone and address, then **Send order on WhatsApp** |
-| **About**, **Contact** | Brand story (owner details still marked *to do*), and a contact form that writes a WhatsApp message |
+| **About**, **Contact** | The brand story in SARAYA's own words, and a contact form that writes a WhatsApp message |
 | **Admin** `/admin` | Owner-only list of orders, with status tabs (new → confirmed → making → ready → delivered / cancelled) |
 
 The site also has a sitemap, search-engine and social-sharing metadata, product structured data, a custom 404 page, and a layout tuned for phones (most visitors arrive from Instagram).
@@ -82,5 +82,4 @@ node --env-file=.env.local scripts/add-admin.mjs <email>
   - Add the variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to the real address. `DATABASE_URL` isn't needed there.
   - The Vercel **Hobby** plan doesn't allow commercial sites; use **Pro** or another host.
 - [ ] Add the Sanity webhook and CORS origin. See [docs/sanity-guide.md §8](docs/sanity-guide.md#8-one-time-technical-setup-developer).
-- [ ] Fill in the *to do* notes on the About page (founder, story) with real details.
 - [ ] Add materials and sizes to products where known.

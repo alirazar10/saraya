@@ -51,7 +51,7 @@ Environment variables are listed in `.env.example` (website) and `studio/.env.ex
   - Stock is **not** decremented automatically. The owner lowers it in Sanity once an order is confirmed.
 - **Order statuses** (`lib/orders/status.ts`) must match the `order_status` enum: new → confirmed → making → ready → delivered, or cancelled.
 - **`lib/site.ts`** holds contact details, currency (`AFN`), the payment method, nav links, and *defaults* for the announcement, hero image and Instagram images. Sanity's "Site settings" document overrides those three defaults.
-- **`app/(site)/about/page.tsx`** has `<Todo>` placeholders for owner-only facts (founder's name, history). Keep them until real content is given.
+- **`app/(site)/about/page.tsx`** uses the owner's own copy, word for word. Don't add facts the owner hasn't given (founder's name, dates, workshop details).
 
 ## Architecture
 
