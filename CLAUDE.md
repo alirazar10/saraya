@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The website for **SARAYA**, a small, female-owned handmade jewellery brand based in Kabul. Visitors browse the catalogue, put pieces in a bag, and send the order as a **WhatsApp message**. Payment is **cash on delivery** (`site.payment` in `lib/site.ts`). There is no payment gateway, so never add UI that implies online payment.
+The website for **SARAYA**, a small, female-owned handmade jewellery brand based in Kabul. Visitors browse the catalogue, put pieces in a bag, and send the order as a **WhatsApp message**. Payment is **cash on delivery** (`site.payment` in `messages/*.json`). There is no payment gateway, so never add UI that implies online payment.
 
 Most pieces are **made to order**. A product can also be **in stock** with a count; at 0 it falls back to "Made to order". There is deliberately no "sold" state.
 
@@ -14,6 +14,20 @@ Most pieces are **made to order**. A product can also be **in stock** with a cou
 - **Supabase** stores orders and handles the `/admin` login.
 
 Both services are optional at runtime (see "Fallbacks" below). `_legacy/index.html` is the original one-page site, kept for reference only.
+
+## Languages (next-intl)
+
+The site is in **English and Afghan Dari** (`en`, `fa`). Every shop page lives under a language prefix: `/en/shop`, `/fa/shop`.
+
+- **Routing:** `i18n/routing.ts` (locales, `isRtl`, BCP 47 tags). `proxy.ts` redirects paths without a prefix (old links like `/shop`) to the visitor's language: saved choice, then browser language, then English.
+- **Navigation:** in site code, import `Link`, `usePathname`, `useRouter` from `@/i18n/navigation`, never `next/link` or `next/navigation`. They add the language prefix; `usePathname` returns the path without it.
+- **UI text** lives in `messages/en.json` and `messages/fa.json` (same keys). Use `useTranslations` in components, `getTranslations` in async server code, and `t.rich(key, { em })` for headings with emphasised words. Code outside React (WhatsApp messages, prices, availability labels) imports the JSON and uses `createTranslator`; see `lib/whatsapp.ts` and `lib/format.ts`.
+- **Static rendering:** every page and layout under `app/[locale]/` calls `setRequestLocale(locale)` before using translations. Without it the page silently becomes dynamic.
+- **Copy rules:** all English and Dari copy follows `docs/brand-voice.md`. Dari must be natural **Afghan** Dari, not Iranian Persian or a word-for-word translation. The brand name in Dari is **سارایا**.
+- **Right-to-left:** `/fa` pages render `<html dir="rtl">`. Use logical utilities (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `border-s`) rather than `ml-`/`left-`, so layouts mirror automatically. The `:lang(fa)` block in `globals.css` swaps the fonts to Vazirmatn, removes letter-spacing, uppercase and italics (they break Persian script), and enlarges small text. Wrap phone numbers and handles in `<bdi dir="ltr">`; give catalogue text that may fall back to English `dir="auto"`.
+- **Sanity content:** English fields are the main version; each text field has an optional Dari twin (`nameFa`, `descriptionFa`, `variantFa`, …, plus `altFa` on photos and `announcementFa` in Site settings). `lib/catalog/sanity.ts` picks Dari where filled and falls back to English field by field, so every getter takes a `locale`. Slugs, prices, stock and photos are shared. Option **values** stay English, because they identify the choice in orders; `variant.labels` holds the translated labels.
+- **Orders** are validated in the customer's language and the WhatsApp message is written in it, but the Supabase record stores English names and option values so the admin list reads consistently.
+- **Admin** (`/admin`) is English-only and outside the language routes.
 
 ## Commands
 
@@ -50,19 +64,19 @@ Environment variables are listed in `.env.example` (website) and `studio/.env.ex
   - Recording is best-effort: if Supabase fails, the customer still gets the WhatsApp message, just without a number.
   - Stock is **not** decremented automatically. The owner lowers it in Sanity once an order is confirmed.
 - **Order statuses** (`lib/orders/status.ts`) must match the `order_status` enum: new → confirmed → making → ready → delivered, or cancelled.
-- **`lib/site.ts`** holds contact details, currency (`AFN`), the payment method, nav links, and *defaults* for the announcement, hero image and Instagram images. Sanity's "Site settings" document overrides those three defaults.
+- **`lib/site.ts`** holds contact details, currency (`AFN`), nav links (with message keys) and *defaults* for the hero image and Instagram images. Translatable site text (announcement, payment method, location) is in `messages/*.json` under `site`. Sanity's "Site settings" document overrides the announcement, hero image and Instagram images.
 - **`app/(site)/about/page.tsx`** uses the owner's own copy, word for word. Don't add facts the owner hasn't given (founder's name, dates, workshop details).
 
 ## Architecture
 
-- **Routes.** Shop pages live in the `app/(site)/` route group, whose layout renders `SiteChrome`: the announcement bar, header, footer and `CartProvider`. `app/not-found.tsx` wraps itself in `SiteChrome`, because it renders outside the group. `app/admin/` has its own plain layout.
+- **Routes.** `app/layout.tsx` only passes through. The real root layouts are `app/[locale]/layout.tsx` (sets `<html lang dir>`, fonts and the `NextIntlClientProvider`) and `app/admin/layout.tsx`. Shop pages live in `app/[locale]/(site)/`, whose layout renders `SiteChrome`: the announcement bar, header, footer and `CartProvider`, keyed by language. `app/[locale]/not-found.tsx` wraps itself in `SiteChrome`, because it renders outside the group; `app/[locale]/[...rest]` sends unknown paths to it.
 - **Server Actions.** `app/actions.ts` holds the shop's actions (`getBagProducts`, `placeOrder`); `app/admin/actions.ts` holds sign-in, sign-out and `updateOrder`. Keep the actions thin, with the logic in `lib/`.
 - **The bag.** `components/cart/CartProvider.tsx` saves only `{ slug, option, quantity }` in `localStorage` (`saraya-bag-v1`).
   - On load it fetches current product data through `getBagProducts` and drops pieces that no longer exist.
   - `count` is available immediately; `ready` stays false until the products have loaded.
   - `BagView` calls `placeOrder`, clears the bag, saves the result as `saraya-last-order` (so "Open WhatsApp again" works for 3 days), then navigates to `wa.me` in the same tab, so it is never blocked as a pop-up.
 - **Admin.**
-  - `proxy.ts` (Next 16's replacement for middleware) runs only on `/admin`. It refreshes the Supabase session cookie and sends signed-out visitors to `/admin/login`.
+  - `proxy.ts` (Next 16's replacement for middleware) refreshes the Supabase session cookie on `/admin` and sends signed-out visitors to `/admin/login`. On every other page it runs the next-intl language routing.
   - The actual access check is `currentAdmin()` (signed in **and** listed in `public.admins`), and RLS enforces the same rule in the database.
   - The admin pages are `force-dynamic`.
 - **Fallbacks.**
@@ -96,7 +110,7 @@ Environment variables are listed in `.env.example` (website) and `studio/.env.ex
   - `reveal`, `accordion`, `drawer`, and the `pendant-*` animation hooks
 
   Buttons are square-edged on purpose: no pills, no heavy shadows or gradients.
-- **Fonts** come from `next/font` in `layout.tsx`, which exposes `--font-cormorant`/`--font-lato` for the theme. Google serves Lato without a Medium weight, so labels and buttons use 700 at small sizes. `body` sets `lining-nums`.
+- **Fonts** come from `next/font` in `lib/fonts.ts`, which exposes `--font-cormorant`, `--font-lato` and `--font-vazirmatn` (Dari) for the theme. Google serves Lato without a Medium weight, so labels and buttons use 700 at small sizes. `body` sets `lining-nums`.
 - **The signature motif** is `components/ui/Pendant.tsx`, the necklace swash and drop from the logo. It appears under page titles, in the hero, and as the active-filter marker in the shop. Keep it rare.
 - **Photos.** `components/ui/Photo.tsx` defaults to 4:5 and shows a clearly marked placeholder without a photo. Never substitute generated jewellery images. Its hover zoom responds to a parent with the `group` class.
 - **Logos.** `public/images/logo-wordmark.png` is a transparent cut-out of the wordmark from `logo-square.png`. Don't redesign the logo.

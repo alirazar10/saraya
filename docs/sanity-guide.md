@@ -119,7 +119,21 @@ Press **Publish** after changing anything here too.
 
 ---
 
-## 7. Things to keep in mind
+## 7. Dari (دری) translations
+
+The site has an English version (`/en`) and a Dari version (`/fa`). Prices, photos, stock and web addresses are shared; only the words are translated.
+
+- **Products:** open a piece and use the **دری (Dari)** tab. Translate the name, description, made-to-order note, materials and details.
+- **Customer choice** (for example ring size): translate the name and each option **in the same order** as the English options.
+- **Collections:** fill in the **دری (Dari)** section (name, short line, description).
+- **Photos:** each photo has an optional **Description (Dari)**.
+- **Site settings:** **Announcement bar (Dari)** is the top line on the Dari site. Leave it empty to use the built-in Dari line.
+
+**Anything left empty shows the English text on the Dari site**, so you can translate a little at a time. Write in natural Afghan Dari (see `docs/brand-voice.md`). Press **Publish** as usual.
+
+---
+
+## 8. Things to keep in mind
 
 - **Everything in Sanity is public.** Anyone with the right link could read it, so never put customer names, phone numbers, addresses or orders in Sanity.
 - **Don't invent product facts.** If you aren't sure of a material or size, leave the field empty. The site asks customers to message you instead.
@@ -128,12 +142,12 @@ Press **Publish** after changing anything here too.
 
 ---
 
-## 8. One-time technical setup (developer)
+## 9. One-time technical setup (developer)
 
 Do this once the site has its real address, for example `https://saraya.af`.
 
 1. **Webhook (instant updates):** sanity.io/manage → Saraya → **API** → **Webhooks** → **Create webhook**.
-   - **URL:** `https://<site>/api/revalidate?secret=<SANITY_REVALIDATE_SECRET>`. The secret is the value in `.env.local` and in Vercel.
+   - **URL:** `https://www.sarayastudio.com/api/revalidate?secret=<SANITY_REVALIDATE_SECRET>`. The secret is the value in `.env.local` and in Vercel.
    - **Dataset:** `production`
    - **Trigger on:** Create, Update, Delete
    - **HTTP method:** POST

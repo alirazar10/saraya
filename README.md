@@ -22,6 +22,9 @@ The website for SARAYA, a handmade jewellery brand in Kabul. Visitors browse pie
 
 The site also has a sitemap, search-engine and social-sharing metadata, product structured data, a custom 404 page, and a layout tuned for phones (most visitors arrive from Instagram).
 
+### Two languages
+English (`/en/…`) and Afghan Dari (`/fa/…`, right to left), switchable from the header. Old links without a language (e.g. `/shop`) redirect to the visitor's language. Products and collections can be translated in Sanity's **دری (Dari)** fields; anything not yet translated shows in English. Copy follows [docs/brand-voice.md](docs/brand-voice.md).
+
 ### How an order works
 1. The customer fills the bag. Bag contents are saved in their browser.
 2. On **Send order**, the server re-checks every line: the piece exists, the option is valid, the quantity is allowed, and the price comes from the catalogue, never the browser.
@@ -81,5 +84,5 @@ node --env-file=.env.local scripts/add-admin.mjs <email>
 - [ ] Deploy to Vercel:
   - Add the variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to the real address. `DATABASE_URL` isn't needed there.
   - The Vercel **Hobby** plan doesn't allow commercial sites; use **Pro** or another host.
-- [ ] Add the Sanity webhook and CORS origin. See [docs/sanity-guide.md §8](docs/sanity-guide.md#8-one-time-technical-setup-developer).
+- [ ] Add the Sanity webhook and CORS origin. See [docs/sanity-guide.md §8](docs/sanity-guide.md#9-one-time-technical-setup-developer).
 - [ ] Add materials and sizes to products where known.

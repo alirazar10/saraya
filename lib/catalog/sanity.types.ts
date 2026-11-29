@@ -22,6 +22,7 @@ export type SiteSettings = {
   _updatedAt: string;
   _rev: string;
   announcement?: string;
+  announcementFa?: string;
   heroImage?: ImageWithAlt;
   instagramImages?: Array<
     {
@@ -44,6 +45,7 @@ export type ImageWithAlt = {
   hotspot?: SanityImageHotspot;
   crop?: SanityImageCrop;
   alt: string;
+  altFa?: string;
 };
 
 export type CollectionReference = {
@@ -79,6 +81,15 @@ export type Product = {
   };
   materials?: string;
   details?: Array<string>;
+  nameFa?: string;
+  descriptionFa?: string;
+  leadTimeFa?: string;
+  variantFa?: {
+    name?: string;
+    options?: Array<string>;
+  };
+  materialsFa?: string;
+  detailsFa?: Array<string>;
 };
 
 export type Collection = {
@@ -91,6 +102,9 @@ export type Collection = {
   slug: Slug;
   summary?: string;
   description?: string;
+  nameFa?: string;
+  summaryFa?: string;
+  descriptionFa?: string;
   image?: ImageWithAlt;
   order?: number;
 };
@@ -275,13 +289,16 @@ export type AllSanitySchemaTypes =
 
 // Source: ../lib/catalog/sanity.ts
 // Variable: CATALOG_QUERY
-// Query: {  "collections": *[_type == "collection" && defined(slug.current)] | order(coalesce(order, 999) asc, name asc) {    "slug": slug.current,    name,    summary,    description,    "image": image{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt }  },  "products": *[_type == "product" && defined(slug.current) && defined(collection->slug.current)] | order(_createdAt desc) {    "slug": slug.current,    name,    "collection": collection->slug.current,    "collectionName": collection->name,    price,    description,    "images": images[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt },    availability,    stock,    leadTime,    variant,    materials,    details,    featured  }}
+// Query: {  "collections": *[_type == "collection" && defined(slug.current)] | order(coalesce(order, 999) asc, name asc) {    "slug": slug.current,    name,    summary,    description,    nameFa,    summaryFa,    descriptionFa,    "image": image{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa }  },  "products": *[_type == "product" && defined(slug.current) && defined(collection->slug.current)] | order(_createdAt desc) {    "slug": slug.current,    name,    "collection": collection->slug.current,    "collectionName": collection->name,    "collectionNameFa": collection->nameFa,    price,    description,    "images": images[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa },    availability,    stock,    leadTime,    variant,    materials,    details,    featured,    nameFa,    descriptionFa,    leadTimeFa,    variantFa,    materialsFa,    detailsFa  }}
 export type CATALOG_QUERY_RESULT = {
   collections: Array<{
     slug: string;
     name: string;
     summary: string | null;
     description: string | null;
+    nameFa: string | null;
+    summaryFa: string | null;
+    descriptionFa: string | null;
     image: {
       url: string | null;
       dims: {
@@ -291,6 +308,7 @@ export type CATALOG_QUERY_RESULT = {
       crop: SanityImageCrop | null;
       hotspot: SanityImageHotspot | null;
       alt: string;
+      altFa: string | null;
     } | null;
   }>;
   products: Array<{
@@ -298,6 +316,7 @@ export type CATALOG_QUERY_RESULT = {
     name: string;
     collection: string;
     collectionName: string;
+    collectionNameFa: string | null;
     price: number | null;
     description: string;
     images: Array<{
@@ -309,6 +328,7 @@ export type CATALOG_QUERY_RESULT = {
       crop: SanityImageCrop | null;
       hotspot: SanityImageHotspot | null;
       alt: string;
+      altFa: string | null;
     }> | null;
     availability: "in_stock" | "made_to_order";
     stock: number | null;
@@ -320,14 +340,24 @@ export type CATALOG_QUERY_RESULT = {
     materials: string | null;
     details: Array<string> | null;
     featured: boolean | null;
+    nameFa: string | null;
+    descriptionFa: string | null;
+    leadTimeFa: string | null;
+    variantFa: {
+      name?: string;
+      options?: Array<string>;
+    } | null;
+    materialsFa: string | null;
+    detailsFa: Array<string> | null;
   }>;
 };
 
 // Source: ../lib/catalog/sanity.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_type == "siteSettings"][0]{  announcement,  "heroImage": heroImage{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt },  "instagramImages": instagramImages[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt }}
+// Query: *[_type == "siteSettings"][0]{  announcement,  announcementFa,  "heroImage": heroImage{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa },  "instagramImages": instagramImages[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa }}
 export type SITE_SETTINGS_QUERY_RESULT = {
   announcement: string | null;
+  announcementFa: string | null;
   heroImage: {
     url: string | null;
     dims: {
@@ -337,6 +367,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
     crop: SanityImageCrop | null;
     hotspot: SanityImageHotspot | null;
     alt: string;
+    altFa: string | null;
   } | null;
   instagramImages: Array<{
     url: string | null;
@@ -347,14 +378,15 @@ export type SITE_SETTINGS_QUERY_RESULT = {
     crop: SanityImageCrop | null;
     hotspot: SanityImageHotspot | null;
     alt: string;
+    altFa: string | null;
   }> | null;
 } | null;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "collections": *[_type == "collection" && defined(slug.current)] | order(coalesce(order, 999) asc, name asc) {\n    "slug": slug.current,\n    name,\n    summary,\n    description,\n    "image": image{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt }\n  },\n  "products": *[_type == "product" && defined(slug.current) && defined(collection->slug.current)] | order(_createdAt desc) {\n    "slug": slug.current,\n    name,\n    "collection": collection->slug.current,\n    "collectionName": collection->name,\n    price,\n    description,\n    "images": images[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt },\n    availability,\n    stock,\n    leadTime,\n    variant,\n    materials,\n    details,\n    featured\n  }\n}': CATALOG_QUERY_RESULT;
-    '*[_type == "siteSettings"][0]{\n  announcement,\n  "heroImage": heroImage{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt },\n  "instagramImages": instagramImages[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt }\n}': SITE_SETTINGS_QUERY_RESULT;
+    '{\n  "collections": *[_type == "collection" && defined(slug.current)] | order(coalesce(order, 999) asc, name asc) {\n    "slug": slug.current,\n    name,\n    summary,\n    description,\n    nameFa,\n    summaryFa,\n    descriptionFa,\n    "image": image{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa }\n  },\n  "products": *[_type == "product" && defined(slug.current) && defined(collection->slug.current)] | order(_createdAt desc) {\n    "slug": slug.current,\n    name,\n    "collection": collection->slug.current,\n    "collectionName": collection->name,\n    "collectionNameFa": collection->nameFa,\n    price,\n    description,\n    "images": images[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa },\n    availability,\n    stock,\n    leadTime,\n    variant,\n    materials,\n    details,\n    featured,\n    nameFa,\n    descriptionFa,\n    leadTimeFa,\n    variantFa,\n    materialsFa,\n    detailsFa\n  }\n}': CATALOG_QUERY_RESULT;
+    '*[_type == "siteSettings"][0]{\n  announcement,\n  announcementFa,\n  "heroImage": heroImage{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa },\n  "instagramImages": instagramImages[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa }\n}': SITE_SETTINGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@sanity/client";
 import { defineQuery } from "groq";
+import type { Locale } from "@/i18n/routing";
 import type { Catalog, ProductImage, SiteContent } from "./types";
 
 // Products, collections and homepage content come from Sanity when these are set.
@@ -33,30 +34,41 @@ export const CATALOG_QUERY = defineQuery(`{
     name,
     summary,
     description,
-    "image": image{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt }
+    nameFa,
+    summaryFa,
+    descriptionFa,
+    "image": image{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa }
   },
   "products": *[_type == "product" && defined(slug.current) && defined(collection->slug.current)] | order(_createdAt desc) {
     "slug": slug.current,
     name,
     "collection": collection->slug.current,
     "collectionName": collection->name,
+    "collectionNameFa": collection->nameFa,
     price,
     description,
-    "images": images[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt },
+    "images": images[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa },
     availability,
     stock,
     leadTime,
     variant,
     materials,
     details,
-    featured
+    featured,
+    nameFa,
+    descriptionFa,
+    leadTimeFa,
+    variantFa,
+    materialsFa,
+    detailsFa
   }
 }`);
 
 export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
   announcement,
-  "heroImage": heroImage{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt },
-  "instagramImages": instagramImages[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt }
+  announcementFa,
+  "heroImage": heroImage{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa },
+  "instagramImages": instagramImages[defined(asset)]{ "url": asset->url, "dims": asset->metadata.dimensions{ width, height }, crop, hotspot, alt, altFa }
 }`);
 
 type SanityImage = {
@@ -65,6 +77,7 @@ type SanityImage = {
   crop: { top?: number; bottom?: number; left?: number; right?: number } | null;
   hotspot: { x?: number; y?: number } | null;
   alt: string | null;
+  altFa?: string | null;
 } | null;
 
 const pct = (n: number) => `${Math.round(Math.min(Math.max(n, 0), 1) * 1000) / 10}%`;
@@ -74,7 +87,7 @@ const pct = (n: number) => `${Math.round(Math.min(Math.max(n, 0), 1) * 1000) / 1
  * Applies the editor's crop (as a `rect`) and turns the hotspot into an object-position, so
  * cropped frames on the site keep the part of the photo the editor marked.
  */
-function toImage(img: SanityImage | undefined): ProductImage | undefined {
+function toImage(img: SanityImage | undefined, locale: Locale = "en"): ProductImage | undefined {
   if (!img?.url) return undefined;
   const params = new URLSearchParams({ w: "2400", fit: "max", q: "85" });
   const { width: W, height: H } = img.dims ?? {};
@@ -93,15 +106,27 @@ function toImage(img: SanityImage | undefined): ProductImage | undefined {
   }
   const size =
     W && H ? { width: Math.round(W * (1 - left - right)), height: Math.round(H * (1 - top - bottom)) } : {};
-  return { src: `${img.url}?${params}`, alt: img.alt ?? "", ...(position && { position }), ...size };
+  const alt = (locale === "fa" && img.altFa) || img.alt || "";
+  return { src: `${img.url}?${params}`, alt, ...(position && { position }), ...size };
 }
-const toImages = (list: SanityImage[] | null | undefined) =>
+const toImages = (list: SanityImage[] | null | undefined, locale: Locale = "en") =>
   (list ?? []).flatMap((i) => {
-    const img = toImage(i);
+    const img = toImage(i, locale);
     return img ? [img] : [];
   });
 
-export async function fetchSanityCatalog(): Promise<Catalog> {
+/** The Dari text when the editor filled it in, otherwise the English. */
+const pick = <T,>(locale: Locale, en: T, fa: T | null | undefined): T =>
+  locale === "fa" && fa != null && (typeof fa !== "string" || fa.trim() !== "") && !(Array.isArray(fa) && fa.length === 0)
+    ? fa
+    : en;
+
+/**
+ * The catalogue in one language. Both languages come from the same cached query; Dari falls back to
+ * English field by field. Slugs, prices, stock and photos are shared, and option *values* stay English
+ * (they identify the choice in orders); only their labels are translated.
+ */
+export async function fetchSanityCatalog(locale: Locale = "en"): Promise<Catalog> {
   if (!client) throw new Error("Sanity is not configured");
   const raw = await client.fetch(CATALOG_QUERY, {}, fetchOptions);
 
@@ -109,27 +134,45 @@ export async function fetchSanityCatalog(): Promise<Catalog> {
   return {
     collections: raw.collections.flatMap((c) =>
       c.slug && c.name
-        ? [{ slug: c.slug, name: c.name, summary: c.summary ?? "", description: c.description ?? "", image: toImage(c.image) }]
+        ? [
+            {
+              slug: c.slug,
+              name: pick(locale, c.name, c.nameFa),
+              summary: pick(locale, c.summary ?? "", c.summaryFa),
+              description: pick(locale, c.description ?? "", c.descriptionFa),
+              image: toImage(c.image, locale),
+            },
+          ]
         : [],
     ),
     products: raw.products.flatMap((p) => {
       if (!p.slug || !p.name || !p.collection) return [];
-      const variantOptions = p.variant?.options?.filter(Boolean) ?? [];
+      const options = p.variant?.options?.filter(Boolean) ?? [];
+      const faOptions = p.variantFa?.options ?? [];
+      const variant =
+        p.variant?.name && options.length
+          ? {
+              name: pick(locale, p.variant.name, p.variantFa?.name),
+              options,
+              labels: options.map((o, i) => pick(locale, o, faOptions[i])),
+            }
+          : undefined;
+      const details = pick(locale, p.details ?? [], p.detailsFa?.filter(Boolean));
       return [
         {
           slug: p.slug,
-          name: p.name,
+          name: pick(locale, p.name, p.nameFa),
           collection: p.collection,
-          collectionName: p.collectionName ?? "",
+          collectionName: pick(locale, p.collectionName ?? "", p.collectionNameFa),
           price: p.price ?? null,
-          description: p.description ?? "",
-          images: toImages(p.images),
+          description: pick(locale, p.description ?? "", p.descriptionFa),
+          images: toImages(p.images, locale),
           availability: p.availability === "in_stock" ? "in_stock" : "made_to_order",
           stock: p.stock ?? undefined,
-          leadTime: p.leadTime || undefined,
-          variant: p.variant?.name && variantOptions.length ? { name: p.variant.name, options: variantOptions } : undefined,
-          materials: p.materials || undefined,
-          details: p.details?.length ? p.details : undefined,
+          leadTime: pick(locale, p.leadTime ?? "", p.leadTimeFa) || undefined,
+          variant,
+          materials: pick(locale, p.materials ?? "", p.materialsFa) || undefined,
+          details: details.length ? details : undefined,
           featured: p.featured ?? false,
         },
       ];
@@ -137,15 +180,19 @@ export async function fetchSanityCatalog(): Promise<Catalog> {
   };
 }
 
-export async function fetchSanitySiteContent(): Promise<Partial<SiteContent>> {
+export async function fetchSanitySiteContent(locale: Locale = "en"): Promise<Partial<SiteContent>> {
   if (!client) throw new Error("Sanity is not configured");
   const s = await client.fetch(SITE_SETTINGS_QUERY, {}, fetchOptions);
   if (!s) return {};
-  const heroImage = toImage(s.heroImage);
-  const instagramImages = toImages(s.instagramImages);
+  const heroImage = toImage(s.heroImage, locale);
+  const instagramImages = toImages(s.instagramImages, locale);
+  // An empty announcement in Sanity hides the bar on purpose, so only `null` (never set) falls back.
+  // On the Dari site, the Dari line is used when set; otherwise an English-only bar is hidden only if
+  // English is hidden too, and the built-in Dari default is used.
+  const announcement =
+    s.announcement === "" ? "" : locale === "fa" ? s.announcementFa || null : (s.announcement ?? null);
   return {
-    // An empty announcement in Sanity hides the bar on purpose, so only `null` (never set) falls back.
-    ...(s.announcement !== null && { announcement: s.announcement ?? "" }),
+    ...(announcement !== null && { announcement }),
     ...(heroImage && { heroImage }),
     ...(instagramImages.length > 0 && { instagramImages }),
   };

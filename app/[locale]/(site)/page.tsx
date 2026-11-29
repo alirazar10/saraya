@@ -1,32 +1,40 @@
 import Image from "next/image";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import ProductGrid from "@/components/product/ProductGrid";
 import Pendant from "@/components/ui/Pendant";
 import Photo from "@/components/ui/Photo";
 import { InstagramIcon } from "@/components/ui/icons";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { collectionImage, featuredProducts, getCollections, getProducts, getSiteContent } from "@/lib/catalog";
+import { localeAlternates } from "@/lib/i18n-meta";
 import { site } from "@/lib/site";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-const values = [
-  { title: "Handmade with care", body: "Each piece is shaped and finished by hand, one at a time." },
-  { title: "Thoughtful details", body: "A clasp, a curve, a finish — the small things are considered closely." },
-  { title: "Designed with creativity", body: "Original designs, and pieces made to your own idea." },
-  { title: "Made to be cherished", body: "Jewellery meant to be worn often, given with love and kept." },
-];
+/** The four brand values; text is in messages/*.json under home.values. */
+const values = ["handmade", "madeToOrder", "custom", "delivery"] as const;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  return { alternates: localeAlternates("/", (await params).locale as Locale) };
+}
 
 const sectionHead = "mb-[clamp(32px,5vw,56px)] flex flex-wrap items-end justify-between gap-x-8 gap-y-4 [&_h2]:mt-3";
 
-export default async function Home() {
-  const [collections, featuredList, products, content] = await Promise.all([
-    getCollections(),
-    featuredProducts(),
-    getProducts(),
-    getSiteContent(),
+export default async function Home({ params }: PageProps<"/[locale]">) {
+  const locale = (await params).locale as Locale;
+  setRequestLocale(locale);
+  const [collections, featuredList, products, content, t] = await Promise.all([
+    getCollections(locale),
+    featuredProducts(locale),
+    getProducts(locale),
+    getSiteContent(locale),
+    getTranslations("home"),
   ]);
+  const em = (c: React.ReactNode) => <em>{c}</em>;
   // Nothing marked "Show on the homepage" yet → show the newest pieces instead.
   const featured = (featuredList.length > 0 ? featuredList : products).slice(0, 4);
-  const collectionImages = await Promise.all(collections.map(collectionImage));
+  const collectionImages = await Promise.all(collections.map((c) => collectionImage(c, locale)));
   const { width: heroW, height: heroH } = content.heroImage;
   const heroRatio = heroW && heroH ? heroW / heroH : 4 / 5;
 
@@ -36,20 +44,20 @@ export default async function Home() {
       <section className="pt-[clamp(24px,4vw,56px)]" aria-labelledby="hero-title">
         <div className="wrap grid gap-10 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-[clamp(40px,6vw,96px)]">
           <div className="order-2 min-[900px]:order-none">
-            <p className="eyebrow animate-rise">Handmade jewellery</p>
+            <p className="eyebrow animate-rise">{t("eyebrow")}</p>
             <h1 id="hero-title" className="h1 mt-[18px] animate-rise text-[clamp(2.9rem,5.4vw,5.25rem)]">
-              Jewellery with a <em className="block">Personal Touch</em>
+              {t.rich("title", { em: (c) => <em className="block">{c}</em> })}
             </h1>
             <Pendant draw className="my-[26px] w-[200px]" />
             <p className="lede animate-rise [animation-delay:0.9s]">
-              Thoughtfully handcrafted pieces, made to bring a little more beauty to everyday moments.
+              {t("lede")}
             </p>
             <div className="mt-9 flex animate-rise flex-wrap items-center gap-x-8 gap-y-5 [animation-delay:1.1s]">
               <Link href="/shop" className="btn">
-                Shop the collection
+                {t("shopCta")}
               </Link>
               <Link href="/about" className="link">
-                Our story
+                {t("storyCta")}
               </Link>
             </div>
           </div>
@@ -78,13 +86,13 @@ export default async function Home() {
           <div className="wrap">
             <div className={sectionHead}>
               <div>
-                <p className="eyebrow">The collections</p>
+                <p className="eyebrow">{t("collectionsEyebrow")}</p>
                 <h2 id="collections-title" className="h2">
-                  Find your <em>piece</em>
+                  {t.rich("collectionsTitle", { em })}
                 </h2>
               </div>
               <Link href="/collections" className="link">
-                All collections
+                {t("allCollections")}
               </Link>
             </div>
             {/* Portrait 4:5 tiles, matching how the product photos are shot, so nothing important is cropped.
@@ -105,7 +113,7 @@ export default async function Home() {
               {collections.length % 2 === 1 && (
                 <li className="reveal" style={{ transitionDelay: `${(collections.length % 3) * 120}ms` }}>
                   <a
-                    href={whatsappUrl("Hello SARAYA, I'd like to ask about a piece made to order.")}
+                    href={whatsappUrl(t("customMessage"))}
                     target="_blank"
                     rel="noopener"
                     className="group block"
@@ -113,15 +121,15 @@ export default async function Home() {
                     <div className="grid aspect-[4/5] w-full content-center justify-items-center gap-4 bg-beige p-6 text-center">
                       <Pendant variant="drop" className="w-4" />
                       <p className="font-display text-[clamp(1.4rem,2.4vw,2.1rem)] leading-tight">
-                        Something <em>else</em> in mind?
+                        {t.rich("customTitle", { em })}
                       </p>
                       <p className="hidden max-w-[26ch] text-sm text-espresso-soft sm:block">
-                        Most pieces are made to order. Tell us your idea.
+                        {t("customBody")}
                       </p>
                     </div>
                     <div className="grid gap-1 pt-4">
-                      <h3 className="h3 group-hover:italic">Made to order</h3>
-                      <span className="text-sm text-espresso-soft">Message us on WhatsApp</span>
+                      <h3 className="h3 group-hover:italic">{t("customName")}</h3>
+                      <span className="text-sm text-espresso-soft">{t("customLink")}</span>
                     </div>
                   </a>
                 </li>
@@ -134,17 +142,16 @@ export default async function Home() {
       {/* ── Brand introduction ── */}
       <section className="section bg-beige" aria-labelledby="intro-title">
         <div className="wrap grid justify-items-center text-center">
-          <p className="eyebrow">About SARAYA</p>
+          <p className="eyebrow">{t("aboutEyebrow")}</p>
           <h2 id="intro-title" className="sr-only">
-            About SARAYA
+            {t("aboutEyebrow")}
           </h2>
           <blockquote className="reveal mt-7 max-w-[24ch] font-display text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.18] font-light text-balance">
-            Every piece has its own story. At SARAYA, we celebrate the beauty of handmade jewellery through
-            thoughtful details, creativity, and a <em>personal touch</em>.
+            {t.rich("aboutQuote", { em })}
           </blockquote>
           <Pendant className="mt-9 mb-[30px]" />
           <Link href="/about" className="link">
-            Read our story
+            {t("readStory")}
           </Link>
         </div>
       </section>
@@ -155,13 +162,13 @@ export default async function Home() {
           <div className="wrap">
             <div className={sectionHead}>
               <div>
-                <p className="eyebrow">Featured</p>
+                <p className="eyebrow">{t("featuredEyebrow")}</p>
                 <h2 id="featured-title" className="h2">
-                  Selected <em>pieces</em>
+                  {t.rich("featuredTitle", { em })}
                 </h2>
               </div>
               <Link href="/shop" className="link">
-                Shop all
+                {t("shopAll")}
               </Link>
             </div>
             <ProductGrid products={featured} columns={4} />
@@ -173,13 +180,13 @@ export default async function Home() {
       <section className={`section ${featured.length > 0 ? "pt-0" : ""}`} aria-labelledby="values-title">
         <div className="wrap">
           <h2 id="values-title" className="sr-only">
-            What we care about
+            {t("valuesTitle")}
           </h2>
           <ul role="list" className="grid gap-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-11 lg:grid-cols-4">
             {values.map((v, i) => (
-              <li key={v.title} className="reveal border-t border-gold pt-[22px]" style={{ transitionDelay: `${i * 90}ms` }}>
-                <h3 className="mb-2 text-2xl font-medium">{v.title}</h3>
-                <p className="max-w-[30ch] text-[0.95rem] text-espresso-soft">{v.body}</p>
+              <li key={v} className="reveal border-t border-gold pt-[22px]" style={{ transitionDelay: `${i * 90}ms` }}>
+                <h3 className="mb-2 text-2xl font-medium">{t(`values.${v}.title`)}</h3>
+                <p className="max-w-[30ch] text-[0.95rem] text-espresso-soft">{t(`values.${v}.body`)}</p>
               </li>
             ))}
           </ul>
@@ -193,13 +200,13 @@ export default async function Home() {
             <>
               <div className={sectionHead}>
                 <div>
-                  <p className="eyebrow">Instagram</p>
+                  <p className="eyebrow">{t("instagram")}</p>
                   <h2 id="insta-title" className="h2">
-                    @{site.instagram.handle}
+                    <bdi dir="ltr">@{site.instagram.handle}</bdi>
                   </h2>
                 </div>
                 <a href={site.instagram.url} className="link" target="_blank" rel="noopener">
-                  Follow us
+                  {t("followUs")}
                 </a>
               </div>
               <ul role="list" className="grid grid-cols-2 gap-2 md:grid-cols-6">
@@ -218,7 +225,7 @@ export default async function Home() {
               <a href={site.instagram.url} target="_blank" rel="noopener" className="reveal group block">
                 <Image
                   src="/images/thank-you-card.png"
-                  alt="A SARAYA thank-you card: Thank you for supporting our small business."
+                  alt={t("thankYouAlt")}
                   width={912}
                   height={409}
                   sizes="(max-width: 900px) 100vw, 50vw"
@@ -226,15 +233,18 @@ export default async function Home() {
                 />
               </a>
               <div>
-                <p className="eyebrow">Instagram</p>
+                <p className="eyebrow">{t("instagram")}</p>
                 <h2 id="insta-title" className="h2 mt-3 mb-5">
-                  Follow along <em className="mt-1.5 block text-[0.62em]">@{site.instagram.handle}</em>
+                  {t("followAlong")}{" "}
+                  <em className="mt-1.5 block text-[0.62em]">
+                    <bdi dir="ltr">@{site.instagram.handle}</bdi>
+                  </em>
                 </h2>
                 <p className="lede">
-                  See more pieces on Instagram, or send us a message there to ask about anything you love.
+                  {t("instagramLede")}
                 </p>
                 <a href={site.instagram.url} className="btn btn-outline mt-[30px]" target="_blank" rel="noopener">
-                  <InstagramIcon /> Visit Instagram
+                  <InstagramIcon /> {t("visitInstagram")}
                 </a>
               </div>
             </div>

@@ -45,7 +45,11 @@ export type Product = {
   /** Optional customer-facing note, e.g. "Usually ready in about a week". */
   leadTime?: string;
   /** Optional customer choice, e.g. { name: "Ring size", options: ["6", "7", "8"] }. */
-  variant?: { name: string; options: string[] };
+  /**
+   * A choice the customer must make, e.g. ring size. `options` are the values sent in orders (English);
+   * `labels` are what to show in the current language, same order.
+   */
+  variant?: { name: string; options: string[]; labels?: string[] };
   /** Only facts that can be confirmed. Omitted → the page shows an "ask us" note. */
   materials?: string;
   details?: string[];

@@ -14,6 +14,13 @@ export const siteSettings = defineType({
       validation: (r) => r.max(120),
     }),
     defineField({
+      name: "announcementFa",
+      title: "Announcement bar (Dari)",
+      type: "string",
+      description: "The same line for the Dari site. Leave empty to use the built-in Dari text.",
+      validation: (r) => r.max(120),
+    }),
+    defineField({
       name: "heroImage",
       title: "Homepage photo",
       type: "imageWithAlt",

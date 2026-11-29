@@ -1,11 +1,15 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { whatsappUrl } from "@/lib/whatsapp";
+import type { Locale } from "@/i18n/routing";
+import { contactMessage, whatsappUrl } from "@/lib/whatsapp";
 
 /** There is no email backend: the form composes a WhatsApp message and opens it for the visitor to send. */
 export default function ContactForm() {
+  const t = useTranslations("contact");
+  const locale = useLocale() as Locale;
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
@@ -20,16 +24,15 @@ export default function ContactForm() {
           setError(true);
           return;
         }
-        const text = `Hello SARAYA,${name.trim() ? ` this is ${name.trim()}.` : ""}\n\n${message.trim()}`;
-        window.open(whatsappUrl(text), "_blank", "noopener");
+        window.open(whatsappUrl(contactMessage(name.trim(), message.trim(), locale)), "_blank", "noopener");
       }}
     >
       <div className="field">
-        <label htmlFor="c-name">Your name</label>
+        <label htmlFor="c-name">{t("name")}</label>
         <input id="c-name" className="input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div className="field">
-        <label htmlFor="c-message">Message</label>
+        <label htmlFor="c-message">{t("message")}</label>
         <textarea
           id="c-message"
           className="input"
@@ -44,12 +47,12 @@ export default function ContactForm() {
         />
         {error && (
           <p id="c-message-error" role="alert" className="text-sm text-danger">
-            Write a message before sending.
+            {t("messageError")}
           </p>
         )}
       </div>
       <button type="submit" className="btn w-full">
-        <WhatsAppIcon /> Continue in WhatsApp
+        <WhatsAppIcon /> {t("submit")}
       </button>
     </form>
   );
