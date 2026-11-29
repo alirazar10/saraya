@@ -9,14 +9,14 @@
   --color-ivory: #f7f0e5;
   --color-beige: #e5d5bf;
   --color-espresso: #493021;
-  --color-espresso-soft: #6f5747; /* secondary text — 5.9:1 on ivory, 4.7:1 on beige */
+  --color-espresso-soft: #5e4636; /* secondary text — 7.7:1 on ivory, 6.1:1 on beige, 6.9:1 on sand */
   --color-espresso-deep: #2f1f15; /* button hover */
   --color-sand: #efe4d4; /* image placeholders */
   --color-line: rgb(73 48 33 / 0.16); /* hairlines */
   --color-line-strong: rgb(73 48 33 / 0.4);
   --color-danger: #8a2f1f;
   --color-danger-soft: #f7e9e4;
-  --color-success: #5d7a4a;
+  --color-success: #476036; /* 6.2:1 on ivory */
 
   /* next/font exposes --font-cormorant and --font-lato on <html> (app/layout.tsx). */
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
@@ -194,19 +194,17 @@
     padding: 12px 14px;
     font-size: 1rem;
   }
+  /* Placeholder: 5.1:1 on the white field, lighter than typed text (espresso) but still readable */
+  .input::placeholder {
+    color: #806a5c;
+    opacity: 1;
+  }
   .input:focus-visible {
     outline-offset: 0;
   }
   textarea.input {
     min-height: 110px;
     resize: vertical;
-  }
-
-  /* Native <select> with a drawn espresso chevron (the shop's sort control) */
-  .select-chevron {
-    background: transparent
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%23493021' stroke-width='1.2'/%3E%3C/svg%3E")
-      right 2px center / 11px no-repeat;
   }
 
   .skip-link {
@@ -284,6 +282,12 @@
   from {
     transform: translateX(-24px);
     opacity: 0;
+  }
+}
+@keyframes select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 @keyframes shimmer {

@@ -14,7 +14,7 @@ export type OrderLine = {
   option?: { name: string; value: string };
   madeToOrder: boolean;
 };
-export type OrderContact = { name?: string; city?: string; note?: string };
+export type OrderContact = { name?: string; address?: string; note?: string };
 
 /** The message a customer sends from the bag. Payment is cash on delivery; SARAYA confirms by reply. */
 export function orderMessage(lines: OrderLine[], contact: OrderContact, siteUrl: string, reference?: string | null) {
@@ -35,7 +35,7 @@ export function orderMessage(lines: OrderLine[], contact: OrderContact, siteUrl:
     "",
     priced ? `Total: ${formatPrice(total)}` : `Total for priced items: ${formatPrice(total)} (some prices to confirm)`,
     contact.name ? `Name: ${contact.name}` : "",
-    contact.city ? `Delivery city: ${contact.city}` : "",
+    contact.address ? `Delivery address: ${contact.address}` : "",
     contact.note ? `Note: ${contact.note}` : "",
     `Payment: ${site.payment}`,
     "",
