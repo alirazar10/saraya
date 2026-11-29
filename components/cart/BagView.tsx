@@ -36,7 +36,7 @@ const textButton =
 
 export default function BagView() {
   const { lines, ready, setQuantity, remove, clear } = useCart();
-  const [contact, setContact] = useState({ name: "", city: "", note: "" });
+  const [contact, setContact] = useState({ name: "", address: "", note: "" });
   const [error, setError] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
   const lastOrder = useSyncExternalStore(subscribeNoop, getLastOrder, () => null);
@@ -192,14 +192,16 @@ export default function BagView() {
                 />
               </div>
               <div className="field">
-                <label htmlFor="bag-city">Delivery city</label>
-                <input
-                  id="bag-city"
-                  className="input"
-                  autoComplete="address-level2"
-                  maxLength={120}
-                  value={contact.city}
-                  onChange={(e) => setContact({ ...contact, city: e.target.value })}
+                <label htmlFor="bag-address">Delivery address</label>
+                <textarea
+                  id="bag-address"
+                  className="input min-h-[84px]!"
+                  rows={2}
+                  autoComplete="street-address"
+                  maxLength={300}
+                  placeholder="Street, area and city"
+                  value={contact.address}
+                  onChange={(e) => setContact({ ...contact, address: e.target.value })}
                 />
               </div>
               <div className="field">

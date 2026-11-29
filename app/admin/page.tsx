@@ -23,7 +23,7 @@ type Order = {
   created_at: string;
   status: OrderStatus;
   customer_name: string | null;
-  city: string | null;
+  address: string | null;
   note: string | null;
   items: OrderItem[];
   total: number;
@@ -114,8 +114,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin">) 
                   <dd>{o.customer_name || "—"}</dd>
                 </div>
                 <div>
-                  <dt>City</dt>
-                  <dd>{o.city || "—"}</dd>
+                  <dt>Address</dt>
+                  <dd className="max-w-[40ch] whitespace-pre-line">{o.address || "—"}</dd>
                 </div>
                 <div>
                   <dt>Total</dt>

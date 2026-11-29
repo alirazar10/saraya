@@ -60,7 +60,7 @@ export async function placeOrder(req: OrderRequest): Promise<OrderResult> {
 
   const contact: OrderContact = {
     name: clip(req.contact?.name, 120),
-    city: clip(req.contact?.city, 120),
+    address: clip(req.contact?.address, 300),
     note: clip(req.contact?.note, 1000),
   };
 
@@ -71,7 +71,7 @@ export async function placeOrder(req: OrderRequest): Promise<OrderResult> {
         .from("orders")
         .insert({
           customer_name: contact.name || null,
-          city: contact.city || null,
+          address: contact.address || null,
           note: contact.note || null,
           items: lines.map((l) => ({
             slug: l.slug,

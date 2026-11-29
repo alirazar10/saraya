@@ -194,6 +194,11 @@
     padding: 12px 14px;
     font-size: 1rem;
   }
+  /* Placeholder: 5.1:1 on the white field, lighter than typed text (espresso) but still readable */
+  .input::placeholder {
+    color: #806a5c;
+    opacity: 1;
+  }
   .input:focus-visible {
     outline-offset: 0;
   }
