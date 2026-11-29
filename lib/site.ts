@@ -32,7 +32,12 @@ export const site = {
    * The hero photograph on the homepage. Replace with a real jewellery photograph
    * (portrait, roughly 4:5) once one is available.
    */
-  heroImage: { src: "/images/logo-square.png", alt: "The SARAYA wordmark on cream paper in soft natural light" },
+  heroImage: {
+    src: "/images/logo-square.png",
+    alt: "The SARAYA wordmark on cream paper in soft natural light",
+    width: 1,
+    height: 1,
+  },
 
   /**
    * Photographs for the Instagram section on the homepage (square works best).

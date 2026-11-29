@@ -7,6 +7,9 @@ export type ProductImage = {
   alt: string;
   /** CSS object-position from the editor's hotspot, e.g. "50% 30%". Keeps the subject in view when cropped. */
   position?: string;
+  /** Pixel size after the editor's crop, when known. Lets a frame match the photo's own shape. */
+  width?: number;
+  height?: number;
 };
 
 export type Collection = {

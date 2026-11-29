@@ -112,7 +112,7 @@ Press **Publish**.
 | Field | What it does |
 |---|---|
 | **Announcement bar** | The thin dark line at the top of every page. Delete the text to hide the bar. |
-| **Homepage photo** | The large photo next to "Jewellery with a Personal Touch". Portrait works best. |
+| **Homepage photo** | The large photo next to "Jewellery with a Personal Touch". It shows **whole, in its own shape**, with nothing cut off, so anything inside the picture (like a logo) stays visible. Portrait photos look best. To trim the edges, use the crop rectangle. |
 | **Instagram photos** | Up to 6 **square** photos for the Instagram section on the homepage. |
 
 Press **Publish** after changing anything here too.

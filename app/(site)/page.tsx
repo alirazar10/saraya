@@ -27,12 +27,14 @@ export default async function Home() {
   // Nothing marked "Show on the homepage" yet → show the newest pieces instead.
   const featured = (featuredList.length > 0 ? featuredList : products).slice(0, 4);
   const collectionImages = await Promise.all(collections.map(collectionImage));
+  const { width: heroW, height: heroH } = content.heroImage;
+  const heroRatio = heroW && heroH ? heroW / heroH : 4 / 5;
 
   return (
     <>
       {/* ── Hero ── */}
       <section className="pt-[clamp(24px,4vw,56px)]" aria-labelledby="hero-title">
-        <div className="wrap grid gap-10 min-[900px]:grid-cols-[5fr_6fr] min-[900px]:items-center min-[900px]:gap-[clamp(40px,6vw,96px)]">
+        <div className="wrap grid gap-10 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-[clamp(40px,6vw,96px)]">
           <div className="order-2 min-[900px]:order-none">
             <p className="eyebrow animate-rise">Handmade jewellery</p>
             <h1 id="hero-title" className="h1 mt-[18px] animate-rise text-[clamp(2.9rem,5.4vw,5.25rem)]">
@@ -51,8 +53,12 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          {/* Full-bleed and shorter on phones, so the headline is visible early; tall beside the text on desktop */}
-          <div className="relative order-1 -mx-(--gutter) aspect-[6/5] animate-[rise_1.4s_var(--ease-soft)_both] overflow-hidden bg-sand min-[900px]:order-none min-[900px]:mx-0 min-[900px]:aspect-auto min-[900px]:h-full min-[900px]:max-h-[calc(100dvh-var(--header-h)-120px)] min-[900px]:min-h-[520px]">
+          {/* The photo keeps its own shape (no forced crop): its height is capped and the width follows.
+              Phones: above the headline, at most 62% of the screen tall. Desktop: beside the text, filling most of the screen height (up to 820px); the text column takes the rest. */}
+          <div
+            style={{ "--r": heroRatio } as React.CSSProperties}
+            className="relative order-1 aspect-(--r) h-[min(62svh,calc((100vw-2*var(--gutter))/var(--r)))] max-w-full animate-[rise_1.4s_var(--ease-soft)_both] justify-self-center overflow-hidden bg-sand min-[900px]:order-none min-[900px]:h-[clamp(520px,calc(100dvh-var(--header-h)-80px),820px)] min-[900px]:max-w-[56vw] min-[900px]:justify-self-end"
+          >
             <Image
               src={content.heroImage.src}
               alt={content.heroImage.alt}
