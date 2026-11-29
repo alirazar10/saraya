@@ -6,8 +6,11 @@ export const site = {
   tagline: "Handcrafted jewellery",
   description:
     "SARAYA is a female-owned handmade jewellery brand. Thoughtfully handcrafted pieces, made to bring a little more beauty to everyday moments.",
-  /** Used for canonical URLs, the sitemap and social sharing. Set NEXT_PUBLIC_SITE_URL in production. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /**
+   * The public address, used for canonical URLs, the sitemap, robots.txt, social sharing and the product
+   * links inside WhatsApp messages. NEXT_PUBLIC_SITE_URL overrides it (e.g. http://localhost:3000 in .env.local).
+   */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sarayastudio.com").replace(/\/+$/, ""),
   location: "Kabul, Afghanistan",
 
   /** Short line shown in the bar above the header. Set to "" to hide the bar. */
@@ -21,7 +24,7 @@ export const site = {
 
   whatsapp: {
     number: "93780924906", // digits only, international format, used in wa.me links
-    display: "+93 78 092 4906",
+    display: "+93 780 924 906",
   },
   instagram: {
     handle: "saraya_jewelry_",
