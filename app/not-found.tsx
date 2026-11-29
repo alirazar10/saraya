@@ -1,9 +1,11 @@
 import Link from "next/link";
+import SiteChrome from "@/components/layout/SiteChrome";
 import PageHeader from "@/components/ui/PageHeader";
 
 export default function NotFound() {
   return (
-    <div className="section" style={{ paddingTop: 0 }}>
+    <SiteChrome>
+    <div className="section pt-0">
       <PageHeader
         eyebrow="Page not found"
         title={
@@ -13,7 +15,7 @@ export default function NotFound() {
         }
         intro="The link may be out of date, or the piece may no longer be listed."
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center", marginTop: 32 }}>
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link href="/shop" className="btn">
             Browse the shop
           </Link>
@@ -23,5 +25,6 @@ export default function NotFound() {
         </div>
       </PageHeader>
     </div>
+    </SiteChrome>
   );
 }

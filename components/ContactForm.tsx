@@ -12,7 +12,7 @@ export default function ContactForm() {
 
   return (
     <form
-      style={{ display: "grid", gap: 18 }}
+      className="grid gap-[18px]"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -43,12 +43,12 @@ export default function ContactForm() {
           }}
         />
         {error && (
-          <p id="c-message-error" role="alert" style={{ fontSize: "0.875rem", color: "#8a2f1f" }}>
+          <p id="c-message-error" role="alert" className="text-sm text-danger">
             Write a message before sending.
           </p>
         )}
       </div>
-      <button type="submit" className="btn btn-block">
+      <button type="submit" className="btn w-full">
         <WhatsAppIcon /> Continue in WhatsApp
       </button>
     </form>

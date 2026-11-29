@@ -1,0 +1,5 @@
+{"_id":"collection-necklaces","_type":"collection","name":"Necklaces","slug":{"_type":"slug","current":"necklaces"},"summary":"Pendants & chains","description":"Pendants and chains to wear every day, or to keep for the moments that matter.","order":1}
+{"_id":"collection-earrings","_type":"collection","name":"Earrings","slug":{"_type":"slug","current":"earrings"},"summary":"Drops & studs","description":"From quiet studs to drops that catch the light as you move.","order":2}
+{"_id":"collection-rings","_type":"collection","name":"Rings","slug":{"_type":"slug","current":"rings"},"summary":"Everyday & statement","description":"Rings made to be worn often — simple enough for every day, special enough to be noticed.","order":3}
+{"_id":"collection-bracelets","_type":"collection","name":"Bracelets","slug":{"_type":"slug","current":"bracelets"},"summary":"Bangles & chains","description":"Bangles and fine chains, finished by hand one at a time.","order":4}
+{"_id":"siteSettings","_type":"siteSettings","announcement":"Handmade jewellery · Order on WhatsApp or Instagram · Cash on delivery"}

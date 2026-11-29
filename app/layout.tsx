@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Lato } from "next/font/google";
-import { CartProvider } from "@/components/cart/CartProvider";
-import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header";
 import RevealObserver from "@/components/RevealObserver";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -45,11 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#content" className="skip-link">
           Skip to content
         </a>
-        <CartProvider>
-          <Header />
-          <main id="content">{children}</main>
-          <Footer />
-        </CartProvider>
+        {children}
         <RevealObserver />
       </body>
     </html>
