@@ -2,16 +2,50 @@
 
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 import PagedProductGrid from "@/components/product/PagedProductGrid";
 import Pendant from "@/components/ui/Pendant";
 import Select from "@/components/ui/Select";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { isRtl, type Locale } from "@/i18n/routing";
 import type { Collection, Product } from "@/lib/catalog/types";
 import { sortOptions, sortProducts, type SortValue } from "@/lib/catalog/utils";
 import { site } from "@/lib/site";
 
 const isSort = (v: string | null): v is SortValue => sortOptions.some((o) => o.value === v);
+
+const FADE = 40; // px
+
+/**
+ * Fades whichever edge of a sideways-scrolling row has more content beyond it, so it's clear on phones
+ * that the row scrolls. Works in both directions (scrollLeft is negative in right-to-left layouts).
+ */
+function useScrollFade(rtl: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const scrolled = Math.abs(el.scrollLeft);
+      const room = el.scrollWidth - el.clientWidth;
+      setEdges({ start: scrolled > 2, end: room - scrolled > 2 });
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  const toward = rtl ? "left" : "right";
+  const maskImage =
+    edges.start || edges.end
+      ? `linear-gradient(to ${toward}, transparent 0, #000 ${edges.start ? FADE : 0}px, #000 calc(100% - ${edges.end ? FADE : 0}px), transparent 100%)`
+      : undefined;
+  return { ref, style: maskImage ? { maskImage, WebkitMaskImage: maskImage } : undefined };
+}
 
 /** Catalogue with collection filters and sorting. State lives in the URL (?collection=…&sort=…) so views can be shared. */
 export default function ShopBrowser({ products, collections }: { products: Product[]; collections: Collection[] }) {
@@ -20,6 +54,7 @@ export default function ShopBrowser({ products, collections }: { products: Produ
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const { ref: filterRow, style: filterFade } = useScrollFade(isRtl(locale));
 
   const collectionParam = params.get("collection");
   const active = collections.some((c) => c.slug === collectionParam) ? collectionParam : null;
@@ -42,6 +77,8 @@ export default function ShopBrowser({ products, collections }: { products: Produ
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-line pb-[18px]">
         {/* Extra bottom padding leaves room for the hanging pendant marker */}
         <div
+          ref={filterRow}
+          style={filterFade}
           className="-mx-(--gutter) -mb-3.5 flex gap-x-[26px] gap-y-1 overflow-x-auto px-(--gutter) pb-3.5 [scrollbar-width:none]"
           role="group"
           aria-label={t("filterLabel")}
