@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/routing";
 import { collectionImage, featuredProducts, getCollections, getProducts, getSiteContent } from "@/lib/catalog";
 import { localeAlternates } from "@/lib/i18n-meta";
 import { site } from "@/lib/site";
+import { businessJsonLd, JsonLd } from "@/lib/structured-data";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 /** The four brand values; text is in messages/*.json under home.values. */
@@ -24,12 +25,13 @@ const sectionHead = "mb-[clamp(32px,5vw,56px)] flex flex-wrap items-end justify-
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
-  const [collections, featuredList, products, content, t] = await Promise.all([
+  const [collections, featuredList, products, content, t, business] = await Promise.all([
     getCollections(locale),
     featuredProducts(locale),
     getProducts(locale),
     getSiteContent(locale),
     getTranslations("home"),
+    businessJsonLd(locale),
   ]);
   const em = (c: React.ReactNode) => <em>{c}</em>;
   // Nothing marked "Show on the homepage" yet → show the newest pieces instead.
@@ -40,6 +42,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <JsonLd data={business} />
+
       {/* ── Hero ── */}
       <section className="pt-[clamp(24px,4vw,56px)]" aria-labelledby="hero-title">
         <div className="wrap grid gap-10 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-[clamp(40px,6vw,96px)]">

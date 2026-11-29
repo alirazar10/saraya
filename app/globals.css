@@ -303,6 +303,29 @@
   }
 }
 
+/* Room for the fixed "Add to bag" bar on product pages (phones; components/product/PurchasePanel.tsx). */
+@media (max-width: 899px) {
+  body[data-buy-bar] {
+    padding-bottom: 84px;
+  }
+  /* The floating WhatsApp button sits above that bar while it shows. */
+  body[data-buy-bar] .wa-float {
+    bottom: calc(84px + 16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Floating WhatsApp button (components/layout/WhatsAppFloat.tsx), clear of the phone's home indicator. */
+.wa-float {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  animation: wa-in 0.5s var(--ease-soft) 0.6s both;
+}
+@keyframes wa-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-float { animation: none; }
+}
+
 /* ───────────────────────── Dari (right-to-left) ─────────────────────────
    <html lang="fa-AF" dir="rtl"> on /fa pages. Layout uses logical utilities (ms-/me-/ps-/pe-/start-/end-,
    border-s) so it mirrors automatically; these rules handle what the script itself needs. */

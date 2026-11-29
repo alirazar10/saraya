@@ -19,8 +19,11 @@ const iconButton = "inline-flex min-h-11 min-w-11 items-center justify-center";
 // Small spaced capitals used by the desktop nav and the "Bag" label (letter-spacing is removed in Dari)
 const navText = "text-[0.6875rem] font-bold tracking-[0.2em] uppercase";
 
-/** Link to the same page in the other language. Labelled in that language, e.g. "فارسی" on English pages. */
-function LanguageSwitch({ className = "" }: { className?: string }) {
+/**
+ * Link to the same page in the other language, labelled in that language ("فارسی" on English pages).
+ * `short` uses the compact label on phones, where the header has little room ("EN" on Dari pages).
+ */
+function LanguageSwitch({ className = "", short = false }: { className?: string; short?: boolean }) {
   const t = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
@@ -34,7 +37,14 @@ function LanguageSwitch({ className = "" }: { className?: string }) {
       className={className}
       aria-label={`${t("language")}: ${t("switchTo")}`}
     >
-      {t("switchTo")}
+      {short ? (
+        <>
+          <span className="lg:hidden">{t("switchToShort")}</span>
+          <span className="hidden lg:inline">{t("switchTo")}</span>
+        </>
+      ) : (
+        t("switchTo")
+      )}
     </Link>
   );
 }
@@ -88,8 +98,10 @@ export default function Header() {
           </Link>
 
           <div className="col-start-3 row-start-1 flex items-center gap-1.5 justify-self-end">
+            {/* Visible on phones too: a Dari speaker landing on the English site should find it without the menu. */}
             <LanguageSwitch
-              className={`${navText} hidden min-h-11 items-center px-2 text-espresso-soft hover:text-espresso lg:inline-flex`}
+              short
+              className={`${navText} inline-flex min-h-11 min-w-11 items-center justify-center px-1.5 text-espresso hover:text-espresso lg:px-2 lg:text-espresso-soft`}
             />
             <a
               className="hidden min-h-11 min-w-11 items-center justify-center text-espresso-soft hover:text-espresso lg:inline-flex"

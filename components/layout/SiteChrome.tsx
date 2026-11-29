@@ -1,6 +1,7 @@
 import { CartProvider } from "@/components/cart/CartProvider";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { getSiteContent } from "@/lib/catalog";
@@ -20,6 +21,7 @@ export default async function SiteChrome({ children }: { children: React.ReactNo
       <Header />
       <main id="content">{children}</main>
       <Footer />
+      <WhatsAppFloat />
     </CartProvider>
   );
 }

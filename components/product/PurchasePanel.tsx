@@ -1,13 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { Product } from "@/lib/catalog/types";
 import { maxQuantity } from "@/lib/catalog/utils";
+import { formatPrice } from "@/lib/format";
 import { productEnquiry, whatsappUrl } from "@/lib/whatsapp";
 import QuantityStepper from "./QuantityStepper";
 
@@ -20,12 +21,32 @@ export default function PurchasePanel({ product, siteUrl }: { product: Product; 
   const [added, setAdded] = useState(false);
   const [missingOption, setMissingOption] = useState(false);
   const optionId = useId();
+  const optionsRef = useRef<HTMLFieldSetElement>(null);
+  const buyRow = useRef<HTMLDivElement>(null);
+  // Phones: a bar fixed to the bottom of the screen whenever the main "Add to bag" button is out of view.
+  const [showBar, setShowBar] = useState(false);
+
+  useEffect(() => {
+    const el = buyRow.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Leave room at the bottom of the page so the bar never covers the footer (styles in globals.css).
+  useEffect(() => {
+    document.body.toggleAttribute("data-buy-bar", showBar);
+    return () => document.body.removeAttribute("data-buy-bar");
+  }, [showBar]);
 
   const needsOption = !!product.variant && !option;
 
   const onAdd = () => {
     if (needsOption) {
       setMissingOption(true);
+      // From the bottom bar the choice may be off screen: bring it into view.
+      optionsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     add(product, quantity, option);
@@ -35,7 +56,7 @@ export default function PurchasePanel({ product, siteUrl }: { product: Product; 
   return (
     <div className="grid gap-[18px]">
       {product.variant && (
-        <fieldset className="min-w-0" aria-describedby={missingOption ? `${optionId}-err` : undefined}>
+        <fieldset ref={optionsRef} className="min-w-0 scroll-mt-[calc(var(--header-h)+16px)]" aria-describedby={missingOption ? `${optionId}-err` : undefined}>
           <legend className="eyebrow mb-3">{product.variant.name}</legend>
           <div className="flex flex-wrap gap-2">
             {product.variant.options.map((o, i) => (
@@ -68,7 +89,7 @@ export default function PurchasePanel({ product, siteUrl }: { product: Product; 
         </fieldset>
       )}
 
-      <div className="grid grid-cols-[auto_1fr] gap-2.5">
+      <div ref={buyRow} className="grid grid-cols-[auto_1fr] gap-2.5">
         <QuantityStepper
           value={quantity}
           max={maxQuantity(product)}
@@ -102,6 +123,31 @@ export default function PurchasePanel({ product, siteUrl }: { product: Product; 
       >
         <WhatsAppIcon /> {t("ask")}
       </a>
+
+      {/* Phones only. aria-hidden while off screen; the main controls above stay the accessible route. */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 px-(--gutter) pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md transition-transform duration-300 ease-soft min-[900px]:hidden ${
+          showBar ? "translate-y-0" : "pointer-events-none translate-y-full"
+        }`}
+        aria-hidden={!showBar}
+        inert={!showBar}
+      >
+        <div className="flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-[1.1rem] leading-tight">{product.name}</p>
+            <p className="text-[0.85rem] text-espresso-soft">{formatPrice(product.price, locale)}</p>
+          </div>
+          {added ? (
+            <Link href="/bag" className="btn btn-outline min-h-12 shrink-0 px-6">
+              {t("viewBag")}
+            </Link>
+          ) : (
+            <button type="button" className="btn min-h-12 shrink-0 px-6" onClick={onAdd}>
+              {t("addToBag")}
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
